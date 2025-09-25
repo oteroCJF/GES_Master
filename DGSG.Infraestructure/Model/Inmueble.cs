@@ -1,0 +1,99 @@
+﻿using System;
+using System.Collections.Generic;
+
+namespace DGSG.Infraestructure.Model
+{
+    public partial class Inmueble
+    {
+        public int pkInmueble { get; set; }
+        public string fcClave { get; set; }
+        public int fkCTEstadoRepInmueble { get; set; }
+        public int fiCircuito { get; set; }
+        public decimal? fdLatitud { get; set; }
+        public decimal? fdLongitud { get; set; }
+        public string fcNombre { get; set; }
+        public string fcDireccion { get; set; }
+        public string fcLocalidad { get; set; }
+        public string fcExpediente { get; set; }
+        public string fcTitular { get; set; }
+        public string fcPuesto { get; set; }
+        public string fcExtension { get; set; }
+        public string fcCelular { get; set; }
+        public string fcUbicacionFisica { get; set; }
+        public string fcRegimen { get; set; }
+        public string fcNombreArrendatario { get; set; }
+        public decimal? fnPagoMensual { get; set; }
+        public decimal? fnPagoAnual { get; set; }
+        public string fcConmutador { get; set; }
+        public string fcUsoInmueble { get; set; }
+        public string fcEstatusInmueble { get; set; }
+        public decimal fnMetros2Terreno { get; set; }
+        public decimal fnMetros2Construccion { get; set; }
+        public int fiNiveles { get; set; }
+        public int fiSotanos { get; set; }
+        public int fiElevadores { get; set; }
+        public string fcTipoElevador { get; set; }
+        public int fiMontacargas { get; set; }
+        public int fiEstacionamiento { get; set; }
+        public decimal? fnMetros2Estacionamiento { get; set; }
+        public int? fiVehiculosAsignados { get; set; }
+        public int fiBienesInventariados { get; set; }
+        public int fiBienesNoEncontrados { get; set; }
+        public int fiBienesTotalExistencia { get; set; }
+        public string fcTipoMobiliario { get; set; }
+        public bool flAulas { get; set; }
+        public bool flFotocopiado { get; set; }
+        public bool flCafeteria { get; set; }
+        public bool flCendi { get; set; }
+        public bool flEstanciaInfantil { get; set; }
+        public bool flServicioMedico { get; set; }
+        public bool flComedorGeneral { get; set; }
+        public bool flComedorEjecutivo { get; set; }
+        public bool flSalaLactansia { get; set; }
+        public bool flAreasVerdes { get; set; }
+        public bool flRampa { get; set; }
+        public bool flBanos { get; set; }
+        public bool flSenalamientoBraile { get; set; }
+        public bool flReservadoEspaciosPublicos { get; set; }
+        public bool flGuiaPodoTactil { get; set; }
+        public bool flBarrasAtencion { get; set; }
+        public bool flMapasHapticos { get; set; }
+        public bool flUPS { get; set; }
+        public bool flSubestacionElectrica { get; set; }
+        public bool flAireAcondicionado { get; set; }
+        public bool flRayosX { get; set; }
+        public bool flArosDetectores { get; set; }
+        public bool flCircuitoCerradoTV { get; set; }
+        public bool flDetectorHumo { get; set; }
+        public bool flSistemaHidroneumatico { get; set; }
+        public bool flInstalacionesSanitarias { get; set; }
+        public bool flAguaPotable { get; set; }
+        public bool flContenedoresBasura { get; set; }
+        public int fiUnidadesAdministrativas { get; set; }
+        public int fiPersonal { get; set; }
+        public int fiOrganosJurisdiccionales { get; set; }
+        public int fiPersonalOrgJurisd { get; set; }
+        public int fiServidoresPublicos { get; set; }
+        public int fiPersonalFlotante { get; set; }
+        public string fcRelacionClientes { get; set; }
+        public decimal fnMontoAsegurado { get; set; }
+        public decimal fnPresupuestoAnual { get; set; }
+        public decimal fnMontoPAE { get; set; }
+        public decimal fnMontoPagadoPAE { get; set; }
+        public decimal fnMontoDisponiblePAE { get; set; }
+        public decimal fnMontoFondoFijo { get; set; }
+        public decimal fnMontoPagadoFondoFijo { get; set; }
+        public decimal fnMontoDisponibleFondoFijo { get; set; }
+        public decimal fnMontoAutorizadoAlimentos { get; set; }
+        public decimal fnMontoPagadoAlimentos { get; set; }
+        public decimal fnMontoDisponibleAlimentos { get; set; }
+        public decimal fnMontoAutorizadoBlibJuridica { get; set; }
+        public decimal fnMontoPagadoBlibJuridica { get; set; }
+        public decimal fnMontoDisponibleBlibJuridica { get; set; }
+        public decimal fnMontoAutorizadoRevMedicas { get; set; }
+        public decimal fnMontoPagadoRevMedicas { get; set; }
+        public decimal fnMontoDisponibleRevMedicas { get; set; }
+        public decimal fnTotalPagado { get; set; }
+        public decimal fnTotalDisponible { get; set; }
+    }
+}

@@ -1,0 +1,305 @@
+﻿
+@{
+    ViewData["Title"] = "Facturas";
+}
+
+<h2>Global de Facturas</h2>
+
+<div id="app">
+    <div class="container">
+        <div class="row">
+            <div class="col-12">
+                <div class="card-group">
+                    <div class="card">
+                        <div class="card-body">
+                            <h3 class="card-title">{{dataApi.totalRegistros}}</h3>
+                            <h6 class="card-subtitle mb-2 text-muted">Total Facturas</h6>
+                        </div>
+                    </div>
+
+                    <div class="card">
+                        <div class="card-body">
+                            <h3 class="card-title">{{dataApi.facturasValidas}}</h3>
+                            <h6 class="card-subtitle mb-2 text-muted">Facturas Validadas</h6>
+                        </div>
+                    </div>
+
+                    <div class="card">
+                        <div class="card-body">
+                            <h3 class="card-title">{{dataApi.facturasRechazadas}}</h3>
+                            <h6 class="card-subtitle mb-2 text-muted">Facturas Rechazadas</h6>
+                        </div>
+                    </div>
+
+                    <div class="card">
+                        <div class="card-body">
+                            <h3 class="card-title">{{dataApi.facturasNoRepo}}</h3>
+                            <h6 class="card-subtitle mb-2 text-muted">Facturas que no están en Repositorio</h6>
+                        </div>
+                    </div>
+
+
+                    <div class="card">
+                        <div class="card-body">
+                            <pie-chart v-if="cargado" :styles="myStylesPie"
+                                       :chartdata="dataApi.chartFacturas" :options="optionsO"></pie-chart>
+                        </div>
+                    </div>
+                </div>
+                Link a SharePoint: <a href="http://cjfspweb/dgsg/DAS2020/_layouts/15/start.aspx#/Lists/Validacion_servicios/AllItems.aspx" target="_blank">Click Aquí</a>
+            </div>
+        </div>
+        <br />
+        <h3>Búsqueda</h3>
+        <div class="row">
+            <div class="col-2">
+                <select id="selectPrimavera"
+                        v-model="opcionesServer.selectPrimavera"
+                        class="form-control">
+                    <option disabled value="null">Seleccionar año</option>
+                    <option v-for="a in dataApi.primavera"
+                            :value="a"
+                            :id="a">
+                        {{a}}
+                    </option>
+                </select>
+            </div>
+            <div class="col-2">
+                <select class="form-control"
+                        id="selectMes"
+                        v-model="opcionesServer.selectMes">
+                    <option disabled value="null">Seleccionar mes</option>
+                    <option v-for="m in dataApi.mes"
+                            :value="m"
+                            :id="m">
+                        {{m}}
+                    </option>
+                </select>
+            </div>
+            <div class="col-2">
+                <select id="selectServicios"
+                        class="form-control"
+                        v-model="opcionesServer.selectServicio">
+                    <option disabled value="null">Servicio</option>
+                    <option v-for="s in dataApi.servicio"
+                            :id="s"
+                            :value="s">
+                        {{s}}
+                    </option>
+                </select>
+            </div>
+            <div class="col-2">
+                <select id="selectEstatus"
+                        class="form-control"
+                        v-model="opcionesServer.selectEstatus">
+                    <option disabled value="null">Estatus Factura</option>
+                    <option v-for="v in dataApi.estatus"
+                            :id="v"
+                            :value="v">
+                        {{v}}
+                    </option>
+                </select>
+            </div>
+            <div class="col-3">
+                <button class="btn btn-primary" v-on:click="clicOpciones()">Buscar</button>
+            </div>
+        </div>
+        <br />
+        <div v-if="dataApiOpc.total==0" style="color:#FF0000"><h4>Sin resultados</h4></div>
+
+
+        <div v-if="cargado && dataApiOpc.total!=0 && dataApiOpc.barInmuebles">
+            <div class="row mt-3">
+                <div class="col-12">
+                    <h3>Resultado Facturas por Inmueble</h3>
+                    <bar-chart :chartdata="dataApiOpc.barInmuebles"
+                               :options="optionsB"
+                               :styles="myStylesBar"></bar-chart>
+                </div>
+            </div>
+        </div>
+        <!--{{dataApiOpc}}-->
+
+        <div v-if="cargado == true && dataApiOpc.total!=0 && dataApiOpc.barInmuebles">
+            <div class="col">
+                <table class="table table-sm table-hover">
+                    <thead>
+                        <tr>
+                            <th>Inmueble</th>
+                            <th>Servicio</th>
+                            <th>Mes</th>
+                            <th>Fecha Subida</th>
+                            <th>Estatus DGSG</th>
+                            <th>Factura</th>
+                            <th>Nota de Crédito</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr v-for="item in dataApiOpc.tabla">
+                            <td>{{item.ows_InmuebleField}}</td>
+                            <td>{{item.ows_campo4Field}}</td>
+                            <td>{{item.ows_campo3Field}}</td>
+                            <td>{{item.ows_FechaEnvioField}}</td>
+                            <td>{{item.ows_EstatusDGField}}</td>
+                            <td>{{item.ows_FacturaField}}</td>
+                            <td>{{item.ows_NotaCreditoField}}</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+
+
+@section Scripts  {
+    <script type="text/javascript">
+
+        Vue.component('pie-chart', {
+            props: ['chartdata', 'options'],
+            extends: VueChartJs.Pie,
+            mounted() {
+                this.renderChart(this.chartdata, this.options)
+            }
+        });
+
+        Vue.component('bar-chart', {
+            props: ['chartdata', 'options'],
+            extends: VueChartJs.Bar,
+            mounted() {
+                this.renderChart(this.chartdata, this.options)
+            }
+        });
+
+        Vue.component('line-chart', {
+            props: ['chartdata', 'options'],
+            extends: VueChartJs.Line,
+            mounted() {
+                this.renderChart(this.chartdata, this.options)
+            }
+        });
+
+        var vm = new Vue({
+            el: '#app',
+            data: {
+                dataApi: Object,
+                cargado: false,
+                dataApiOpc: Object,
+                opcionesServer: {
+                    selectPrimavera: null,
+                    selectMes: null,
+                    selectServicio: null,
+                    selectEstatus: null,
+                },
+                optionsO: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: { colorschemes: { scheme: 'office.Celestial6' } }
+                },
+                optionsLine: {
+                    responsive: true, maintainAspectRatio: false,
+                    plugins: { colorschemes: { scheme: 'tableau.Tableau10' } },
+                    scales: {
+                        yAxes: [{
+                            ticks: {
+                                beginAtZero: false
+                            }
+                        }]
+                    },
+                    legend: {
+                        display: false
+                    }
+                },
+                optionsB: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: { colorschemes: { scheme: 'tableau.Tableau10' } }, scales: {
+                        xAxes: [{
+                            stacked: false
+                        }],
+                        yAxes: [{
+                            stacked: true
+                        }]
+                    }
+                }
+            },
+            mounted() {
+                this.getInfo();
+            },
+            computed: {
+                axiosParams() {
+                    const paramsGet = new URLSearchParams();
+                    paramsGet.append('primavera', this.opcionesServer.selectPrimavera);
+                    paramsGet.append('mes', this.opcionesServer.selectMes);
+                    paramsGet.append('servicio', this.opcionesServer.selectServicio);
+                    paramsGet.append('estatusDGSG', this.opcionesServer.selectEstatus);
+                    return paramsGet;
+                },
+                myStylesBar() {
+                    return {
+                        height: `500px`,
+                        width: `300px`,
+                        position: 'relative'
+                    }
+                },
+                myStylesPie() {
+                    return {
+                        height: `200px`,
+                        position: 'relative'
+                    }
+                },
+                myStylesLine() {
+                    return {
+                        height: `200px`,
+                        position: 'relative'
+                    }
+                },
+                chartData: function () {
+                    return this.dataApiOpc;
+                }
+            },
+            methods: {
+                onChange(event) {
+                    console.log(event.target.value);
+                    this.getInfo(event.target.value);
+                },
+                getInfo() {
+                    this.cargado = false;
+                    apiClient
+                        .get('/Director/GetParametrosBusqueda', { params: {} })
+                        //5610492026
+                        .then(response => {
+                            this.dataApi = response.data;
+                            console.log(this.dataApi);
+                            this.cargado = true;
+                        })
+                        .catch(error => {
+                            this.cargado = false;
+                            console.log(error);
+                        });
+                },
+                clicOpciones() {
+                    dataApi: null;
+                    dataApiOpc: null;
+                    console.log("Se envia al controler");
+                    //console.log(this.opcionesServer);
+                    this.cargado = false;
+                    apiClient
+                        .get('/Director/BuscarResultados', {
+                            params: this.axiosParams
+                        })
+                        .then(response => {
+                            this.dataApiOpc = response.data;
+                            console.log(this.dataApiOpc);
+                            this.cargado = true;
+                        })
+                        .catch(error => {
+                            this.cargado = false;
+                            console.log('error---' + error);
+                        });
+
+                }
+            }
+        });
+    </script>
+}

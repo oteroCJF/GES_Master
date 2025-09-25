@@ -1,0 +1,119 @@
+﻿@{
+    ViewData["Title"] = "Inventario";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+<h2>Inventario</h2>
+
+<div id="app">
+    <form>
+        <div class="form-row mb-5">
+            <div class="col-12">
+                <input type="text" class="form-control" placeholder="Busqueda">
+            </div>
+        </div>
+    </form>
+
+    <p-dataview :value="dataApi"
+                :layout="layout"
+                :sortOrder="sortOrder"
+                :emptyMessage="sinInfo"
+                :sortField="sortField">
+        <template #header>
+            <div class="p-grid p-nogutter">
+                <div class="p-col-12" style="text-align: right">
+                    <p-dataviewlayoutoptions v-model="layout" />
+                </div>
+            </div>
+        </template>
+        <template #list="slotProps">
+            <div class="p-col-12" style="border-bottom: 1px solid #d9d9d9">
+                <div class="p-grid">
+                    <div class="p-col-12 p-md-9">
+                        <div class="p-grid">
+                            <div class="p-col-6">Folio: <b>{{slotProps.data.id}}</b></div>
+                            <div class="p-col-6">Nombre: <b>{{slotProps.data.nombreCompleto}}</b></div>
+                            <div class="p-col-6">Puesto: <b>{{slotProps.data.puesto}}</b></div>
+                            <div class="p-col-6">Número de expediente: <b>{{slotProps.data.numeroExpediente}}</b></div>
+                        </div>
+                    </div>
+                    <div class="p-col-12 p-md-3">
+                        <div class="p-grid">
+                            <div class="p-col-4">
+                                <a v-bind:class="{ disabled: !slotProps.data.fechaResguardo,
+                                                   'btn-outline-success': slotProps.data.fechaResguardo,
+                                                   'btn btn-outline-danger': !slotProps.data.fechaResguardo }"
+                                   class="btn btn-block"
+                                   href="/"><i class="fas fa-file-alt"></i></a>
+                            </div>
+                            <div class="p-col-4">
+                                <a v-bind:class="{ disabled: !slotProps.data.guid,
+                                                   'btn-outline-success': slotProps.data.fechaResguardo,
+                                                   'btn btn-outline-danger': !slotProps.data.fechaResguardo }"
+                                   class="btn btn-block"
+                                   href="/"><i class="fas fa-file-pdf"></i></a>
+                            </div>
+                            <div class="p-col-4">
+                                <a class="btn btn-outline-info btn-block"
+                                   v-bind:href="'Detalle/'+slotProps.data.id">
+                                    <i class="fas fa-info-circle"></i>
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </template>
+        <template #grid="slotProps">
+            <div style="padding: .5em" class="p-col-12 p-md-3">
+                <p-panel :header="slotProps.data.id" style="text-align: center">
+                    @*<img :src="'demo/images/car/' + slotProps.data.brand + '.png'" :alt="slotProps.data.brand" />*@
+                    <div>{{slotProps.data.numeroExpediente}} - {{slotProps.data.nombreCompleto}}</div>
+                    <hr class="ui-widget-content" style="border-top: 0" />
+                    <p-button icon="pi pi-search"></p-button>
+                </p-panel>
+            </div>
+        </template>
+
+    </p-dataview>
+
+    @*{{dataApi}}*@
+</div>
+
+@section Scripts  {
+<script type="text/javascript">
+    var vm = new Vue({
+        el: '#app',
+        data: {
+            dataApi: null,
+            cargado: false,
+            layout: 'list',
+            sortKey: null,
+            sortOrder: null,
+            sortField: null,
+            sinInfo: "No hay información",
+        },
+        components: {
+            'p-paginator': paginator,
+            'p-dataviewlayoutoptions': dataviewlayoutoptions,
+            'p-dataview': dataview,
+            'p-panel': panel
+        },
+        created() {
+        },
+        mounted() {
+            apiClient
+                .get('/Director/GetInventarioDirector')
+                .then(response => {
+                    //this.cargado = true;
+                    this.dataApi = response.data;
+                    console.log(this.dataApi);
+                })
+                .catch(error => {
+                    this.cargado = false;
+                    console.log(error);
+                });
+        }
+    });
+</script>
+}

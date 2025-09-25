@@ -1,0 +1,130 @@
+﻿
+@{
+    ViewData["Title"] = "Registro";
+    Layout = "~/Views/Shared/_Layout_AdministradorServ.cshtml";
+}
+
+<h2>Registro #@ViewBag.id</h2>
+
+<div id="app">
+    <div class="container-fluid" v-if="dataApi.row">
+        <div class="row">
+            <dl class="row">
+                <dt class="col-sm-2">
+                    Año
+                </dt>
+                <dd class="col-sm-4">
+                    {{dataApi.row[0].ows_campo1}}
+                </dd>
+                <dt class="col-sm-2">
+                    Mes
+                </dt>
+                <dd class="col-sm-4">
+                    {{dataApi.row[0].ows_campo3}}
+                </dd>
+                <dt class="col-sm-2">
+                    Servicio
+                </dt>
+                <dd class="col-sm-4">
+                    {{dataApi.row[0].ows_campo4}}
+                </dd>
+                <dt class="col-sm-2">
+                    Administración
+                </dt>
+                <dd class="col-sm-4">
+                    {{dataApi.row[0].ows_Administracion.substring(3)}}
+                </dd>
+                <dt class="col-sm-2">
+                    Inmueble
+                </dt>
+                <dd class="col-sm-4">
+                    {{dataApi.row[0].ows_Inmueble.substring(3)}}
+                </dd>
+                <dt class="col-sm-2">
+                    Fecha de envío
+                </dt>
+                <dd class="col-sm-4">
+                    {{dataApi.row[0].ows_FechaEnvio}}
+                </dd>
+            </dl>
+        </div>
+
+        <div class="row">
+            <div class="card-group">
+                <div class="card text-center">
+                    <div class="card-body">
+                        <h5 class="card-title">Validación factura</h5>
+                        <p class="card-text">{{dataApi.row[0].ows_Factura}}</p>
+                    </div>
+                </div>
+
+                <div class="card text-center">
+                    <div class="card-body">
+                        <h5 class="card-title">Validación nota de crédito</h5>
+                        <p class="card-text">{{dataApi.row[0].ows_NotaCredito}}</p>
+                    </div>
+                </div>
+
+                <div class="card text-center">
+                    <div class="card-body">
+                        <h5 class="card-title">Validación SAT</h5>
+                        <p class="card-text">{{dataApi.row[0].ows_ValidacionSat}}</p>
+                    </div>
+                </div>
+
+                <div class="card text-center">
+                    <div class="card-body">
+                        <h5 class="card-title">Validación DG</h5>
+                        <p class="card-text">{{dataApi.row[0].ows_EstatusDG}}</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+        @*<div class="row">
+            <div class="col-12">
+                {{dataApi}}
+            </div>
+        </div>*@
+    </div>
+</div>
+
+@section Scripts  {
+    <script type="text/javascript">
+
+        var vm = new Vue({
+            el: '#app',
+            data: {
+                dataApi: Object,
+                cargado: false
+            },
+            mounted() {
+                this.getInfo();
+            },
+            computed: {
+
+            },
+            methods: {
+                onChange(event) {
+                    console.log(event.target.value);
+                    this.getInfo(event.target.value);
+                },
+                getInfo() {
+                    this.cargado = false;
+                    let uri = window.location.href.split('/');
+                    console.log(uri[uri.length - 1]);
+                    apiClient
+                        .get('/AdministradorServ/GetServiciosAdminId', { params: { id: uri[uri.length - 1] } })
+                        .then(response => {
+                            this.dataApi = response.data;
+                            //console.log(this.dataApi);
+                            this.cargado = true;
+                        })
+                        .catch(error => {
+                            this.cargado = false;
+                            console.log('error---' + error);
+                        });
+                }
+            }
+        });
+    </script>
+}

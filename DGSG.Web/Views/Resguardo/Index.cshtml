@@ -1,0 +1,160 @@
+﻿@{
+    ViewData["Title"] = "Index";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+<div id="app">
+
+    <div class="row">
+        <div class="col">
+            <form v-on:submit.prevent>
+                <div class="form-group">
+                    <label for="busqResguardo">Buscar constatación</label>
+                    <input v-model.trim="textBusqueda"
+                           type="text" class="form-control"
+                           id="busqResguardo"
+                           autocomplete="off"
+                           aria-describedby="rBusqueda"
+                           v-on:keyup.enter="busqueda(textBusqueda)"
+                           placeholder="Busqueda">
+                </div>
+            </form>
+        </div>
+    </div>
+    <div class="row">
+        <div class="col">
+            <div class="d-flex justify-content-center" v-if="buscando">
+                <div class="spinner-grow text-primary" role="status">
+                    <span class="sr-only">Loading...</span>
+                </div>
+            </div>
+            <table class="table table-hover table-sm" v-if="info">
+                <thead class="thead-dark">
+                    <tr>
+                        <th scope="col">#</th>
+                        <th scope="col">Expediente</th>
+                        <th scope="col">Nombre</th>
+                        <th scope="col">Inmueble</th>
+                        <th scope="col">IMEI</th>
+                        <th scope="col">Numero de línea</th>
+                        <th class="text-center" scope="col">Seleccionar</th>
+                        <th></th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr v-for="resg in info">
+                        <td>{{resg.id}}</td>
+                        <td class="text-center"><i class="fas fa-lock" v-if="resg.fkPerfil!=1"></i> {{resg.numeroExpediente}}</td>
+                        <td>{{resg.nombreCompleto}}</td>
+                        <td class="text-center"><i class="fas fa-lock" v-if="resg.fkPerfil!=1"></i> {{resg.nombreInmueble}}</td>
+                        <td class="text-center"><i class="fas fa-lock" v-if="resg.fkPerfil!=1"></i> {{resg.imei}}</td>
+                        <td class="text-center"><i class="fas fa-lock" v-if="resg.fkPerfil!=1"></i> {{resg.numeroDeLinea}}</td>
+                        <td class="text-center">
+                            <a :href="'/GES/resguardo/detalle/'+resg.id"
+                               class="btn btn-primary">
+                                <i class="fas fa-hand-pointer"></i>
+                            </a>                            
+                        </td>
+                        <td class="text-center">
+                            <i v-if="resg.tipo==0" class="fas fa-level-up-alt text-success"></i>
+                            <i v-if="resg.tipo==1" class="fas fa-level-down-alt text-danger"></i>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+<div class="row mt-5">
+    <div class="col">
+        <h5>Información sobre constataciones</h5>
+        <div class="card-group">
+            @*<div class="card">
+                <div class="card-body">
+                    <h5 class="card-title">Coral Candy Casadey Jarai</h5>
+                    <p class="card-text">Ext. #318 2582</p>
+                </div>
+            </div>*@
+
+            <div class="card">
+                <div class="card-body">
+                    <h5 class="card-title">Anabel Bernal Castillo</h5>
+                    <p class="card-text">Ext. #318 2580</p>
+                </div>
+            </div>
+
+            <div class="card">
+                <div class="card-body">
+                    <h5 class="card-title">Luis Roberto Águila Vera</h5>
+                    <p class="card-text">Ext. #318 2533</p>
+                </div>
+            </div>
+
+            <div class="card">
+                <div class="card-body">
+                    <a class="btn btn-info"
+                       href="mailto:anabel.bernal.castillo@correo.cjf.gob.mx;aydee.mucientes.sanchez@correo.cjf.gob.mx?subject=Sistema GES">
+                        <i class="fas fa-envelope"></i> Enviar correo
+                    </a>
+                    <hr />
+                    <a class="btn btn-info"
+                       href="~/pdf/triptico.pdf"
+                       target="_blank"><i class="fas fa-info-circle"></i> Tríptico MDM</a>
+                    <hr />
+                    <a class="btn btn-info"
+                       href="~/pdf/perfil_3.pdf"
+                       target="_blank"><i class="fas fa-info-circle"></i> Perfil de telefonía para jueces y magistrados</a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row mt-4">
+    <div class="col">
+        <h5>Actas de cierre</h5>
+        <div class="card">
+            <div class="card-body">
+                <a target="_blank" href="~/pdf/ACTA_FINIQUITO_RADIOMOVIL_DIPSA_SA_DE_CV_EJERCICIO_2018.pdf">
+                    <i class="fas fa-file-pdf"></i> Descargar acta finiquito 2018
+                </a>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts  {
+    <script type="text/javascript">
+
+        var app = new Vue({
+            el: '#app',
+            data() {
+                return {
+                    info: null,
+                    textBusqueda: '',
+                    buscando: false
+                }
+            },
+            mounted() {
+
+            },
+            methods: {
+                busqueda(text) {
+                    this.buscando = true;
+                    apiClient
+                        .get('/resguardofirma/busqueda/' + text)
+                        .then(response => {
+                            this.info = response.data;
+                            this.buscando = false;
+                        })
+                        .catch(error => {
+                            console.log(error);
+                            this.buscando = false;
+                        });
+                }
+            }
+        });
+
+    </script>
+}

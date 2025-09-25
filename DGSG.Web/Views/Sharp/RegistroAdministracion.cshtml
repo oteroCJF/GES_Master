@@ -1,0 +1,143 @@
+﻿@model DGSG.Infraestructure.ModelEF.Sharp.InventarioSHARPEF
+
+@{
+    ViewData["Title"] = "RegistroAdministracion";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+<h5><i class="fas fa-cog"></i> Registro contadores por parte de la administración de edificio</h5>
+
+<div id="app">
+    @foreach (var item in Model.ContadorXmes)
+    {
+        <form method="POST" enctype="multipart/form-data">
+            <div class="card mt-3">
+                <div class="card-header">
+                    <b><i class="fas fa-calendar-day"></i> @item.fdContador.ToString("MMMM").ToUpper() - @item.fdContador.Year</b>
+                </div>
+                <div class="card-body">
+                    @if (@item.fcGuid == null)
+                    {
+                        <div class="row">
+                            <div class="col-2">
+                                <input type="hidden" name="fkImpresora" asp-for="@item.fkImpresora" />
+                                <input type="hidden" name="fdContador" asp-for="@item.fdContador" />
+                                <label>Cantidad monocromático:</label>
+                                <input asp-for="@item.fnContadorMono"
+                                       type="number"
+                                       name="fnContadorMono"
+                                       min="0"
+                                       class="form-control" />
+                            </div>
+
+                            <div class="col-2">
+                                <input type="hidden" asp-for="@item.fkImpresora" />
+                                <input type="hidden" asp-for="@item.fdContador" />
+                                <label>Cantidad color:</label>
+                                <input asp-for="@item.fnContadorColor"
+                                       type="number"
+                                       min="0"
+                                       name="fnContadorColor"
+                                       class="form-control" />
+                            </div>
+
+                            <div class="col-2">
+                                <input type="hidden" asp-for="@item.fkImpresora" />
+                                <input type="hidden" asp-for="@item.fdContador" />
+                                <label>Cantidad dúplex:</label>
+                                <input asp-for="@item.fnContadorDuplex"
+                                       type="number"
+                                       min="0"
+                                       name="fnContadorDuplex"
+                                       class="form-control" />
+                            </div>
+
+                            <div class="col-2">
+                                <label>Fecha del registro:</label>
+                                <input class="form-control datepicker"
+                                       type="text" autocomplete="off"
+                                       name="fdDocumentoCargado"
+                                       asp-for="@item.fdDocumentoCargado" />
+                            </div>
+                            <div class="col-4">
+                                <label>Archivo</label>
+
+                                <input type="file"
+                                       lang="es"
+                                       name="fcGuid"
+                                       asp-for="@item.fcGuid" />
+
+                            </div>
+                            <div class="col-3 mt-2">
+                                <input type="submit"
+                                       onclick="return confirm('Registrar conteos de mes?')"
+                                       asp-controller="Sharp"
+                                       asp-action="registrarAdminConteo"
+                                       value="Guardar"
+                                       class="btn btn-primary" />
+                            </div>
+                        </div>
+                    }
+                    else
+                    {
+                        <div class="row">
+                            <div class="col-3">
+                                <label>Cantidad monocromático:</label>
+                                <p><b>@item.fnContadorMono</b></p>
+                            </div>
+                            <div class="col-2">
+                                <label>Cantidad color:</label>
+                                <p><b>@item.fnContadorColor</b></p>
+                            </div>
+                            <div class="col-2">
+                                <label>Cantidad dúplex:</label>
+                                <p><b>@item.fnContadorDuplex</b></p>
+                            </div>
+                            <div class="col-3">
+                                <label>Fecha del registro:</label>
+                                <p><b>@item.fdDocumentoCargado?.ToString("D")</b></p>
+                            </div>
+                            @if (@item.flMicas == false)
+                            {
+                                <div class="col-2">
+                                    <a class="btn btn-info"
+                                       href="\GES\Sharp\Contador\@item.fcGuid"
+                                       target="_blank"><i class="fas fa-file-pdf"></i> PDF</a>
+                                </div>
+                            }
+                            else
+                            {
+                                <div class="col-2">
+                                    <label><i class="fas fa-database"></i> MICAS</label>
+                                </div>
+                            }
+                        </div>
+                    }
+                </div>
+            </div>
+        </form>
+    }
+
+    <br />
+    <br />
+    <br />
+    <br />
+    <br />
+    <br />
+    <br />
+    <br />
+
+</div>
+
+
+@section Scripts {
+    <script type="text/javascript">
+        $(document).ready(function () {
+            $('.datepicker').datepicker({
+                language: "es",
+                autoclose: true,
+                format: "dd/mm/yyyy"
+            });
+        });
+    </script>
+}

@@ -1,0 +1,134 @@
+﻿@{
+    ViewData["Title"] = "Index";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+<div id="app">
+
+    <div class="row">
+        <div class="col">
+            <form v-on:submit.prevent>
+                <div class="form-group">
+                    <label for="busqResguardo">Buscar constatación de convencional</label>
+                    <input v-model.trim="textBusqueda"
+                           type="text" class="form-control"
+                           id="busqResguardo"
+                           autocomplete="off"
+                           aria-describedby="rBusqueda"
+                           v-on:keyup.enter="busqueda(textBusqueda)"
+                           placeholder="Busqueda">
+                </div>
+            </form>
+        </div>
+    </div>
+    <div class="row">
+        <div class="col">
+            <div class="d-flex justify-content-center" v-if="buscando">
+                <div class="spinner-grow text-primary" role="status">
+                    <span class="sr-only">Buscando...</span>
+                </div>
+            </div>
+            <table class="table table-hover table-sm" v-if="info">
+                <thead class="thead-dark">
+                    <tr>
+                        <th scope="col">Cuenta</th>
+                        <th scope="col">Expediente</th>
+                        <th scope="col">Nombre</th>
+                        <th scope="col">Dirección</th>
+                        <th scope="col">Número de Línea</th>
+                        <th scope="col">Estatus</th>
+                        <th class="text-center" scope="col">Generar Resguardo</th>
+                        <th></th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr v-for="resg in info">
+                        <td>{{resg.ows_IDField}}</td>
+                        <td class="text-center"> {{resg.ows_NoExpedienteField}}</td>
+                        <td>{{resg.ows_USUARIOQUETIENE_x0Field}}</td>
+                        <td class="text-center"> {{resg.ows_DIRE1Field}}, {{resg.ows_COLONIAField}}</td>
+                        <td class="text-center"> {{resg.ows_TitleField}}</td>
+                        <td class="text-center"> {{resg.ows_ESTATUSField}}</td>
+                        <td class="text-center">
+                            <a class="btn btn-primary" :href="'/GES/Resguardo/GenerarPDFResgConv/'+resg.ows_IDField" target="_blank">
+                                <i class="fas fa-file-word"></i>
+                            </a>
+                        </td>
+                        <td class="text-center">
+                            <i v-if="resg.tipo==0" class="fas fa-level-up-alt text-success"></i>
+                            <i v-if="resg.tipo==1" class="fas fa-level-down-alt text-danger"></i>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+
+
+<div class="row mt-4">
+    <div class="col">
+        <h5>Liga a SharePoint</h5>
+        <div class="card">
+            <div class="card-body">
+
+
+                <a href="http://cjfspweb/dgsg/DAS2020/_layouts/15/start.aspx#/Lists/Validacion_TelefoniaConvencional2020/AllItems.aspx" target="_blank">Click Aquí</a>
+
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts  {
+    <script type="text/javascript">
+
+        var app = new Vue({
+            el: '#app',
+            data() {
+                return {
+                    info: null,
+                    textBusqueda: '',
+                    buscando: false
+                }
+            },
+            mounted() {
+
+            },
+            methods: {
+                busqueda(text) {
+                    this.buscando = true;
+                    apiClient
+                        .get('/resguardofirma/BuscarResultados/' + text)
+                        .then(response => {
+                            this.info = response.data;
+                            this.buscando = false;
+
+
+                        })
+                        .catch(error => {
+                            console.log(error);
+                            this.buscando = false;
+                        });
+                },
+
+                generarResg(resg) {
+
+                    console.log('en metodo generar');
+                    console.log(resg);
+                    apiClient.get('/resguardofirma/GenerarPDF', {
+                        params: {
+                            resguardo: resg
+                        }
+                    }).then(console.log("bien"))
+                        .catch(error => {
+                        this.cargado = false;
+                        console.log('error---' + error);
+                    });
+                }
+            }
+        });
+
+    </script>
+}

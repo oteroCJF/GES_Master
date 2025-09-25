@@ -1,0 +1,256 @@
+﻿
+@{
+    ViewData["Title"] = "Sharp";
+    Layout = "~/Views/Shared/_Layout_AdministradorServ.cshtml";
+}
+
+<h2><i class="fas fa-chart-bar"></i> Tablero Sharp</h2>
+@*<td>
+        <a href="http://localhost:59515/ImpresorasKonika/TableroRetiro"
+           class="btn btn-primary">
+            <i class="fas fa-hand-pointer"></i>
+        </a>
+    </td>*@
+
+<div id="app">
+    <div class="row">
+        <div class="col-12">
+            <div class="card-group">
+                <div class="card">
+                    <pie-chart :styles="myStylesPie"
+                               v-if="cargado"
+                               :chartdata="info.chartTotal"
+                               :options="optionsO"></pie-chart>
+                </div>
+                <div class="card">
+                    <div class="card-body">
+                        <h3 class="card-title">{{info.total}}</h3>
+                        <h6 class="card-subtitle mb-2 text-muted"> Total de impresoras</h6>
+                    </div>
+                </div>
+
+
+                <div class="card">
+                    <div class="card-body">
+                        <h3 class="card-title">{{info.total-info.pendientesSubir}}</h3>
+                        <h6 class="card-subtitle mb-1 text-muted">{{porcentajeSubir}}</h6>
+                        <h6 class="card-subtitle mb-2 text-muted">Pendientes por subir información</h6>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <br />
+
+    <div class="row mt-2">
+        <div class="col-12">
+            <h5><i class="fas fa-calendar-day"></i> Por día</h5>
+            <line-chart v-if="cargado" :styles="myStylesLine" :chartdata="info.lineDias" :options="optionsLine"></line-chart>
+        </div>
+    </div>
+
+    <br />
+    <div class="row">
+        <div class="col-12">
+            <h5><i class="fas fa-chart-bar"></i> Por estados de la republica</h5>
+            <bar-chart v-if="cargado"
+                       :chartdata="info.barEstados"
+                       :options="optionsB"
+                       :styles="myStylesBar"></bar-chart>
+        </div>
+    </div>
+
+    <br />
+
+    <div class="row mt-3">
+        <div class="col">
+            <h5><i class="fas fa-chart-bar"></i> Por modelo de impresora</h5>
+            <table class="table table-sm table-hover">
+                <thead>
+                    <tr>
+                        <th>Modelo</th>
+                        <th>Cantidad</th>
+                        <th>Pendiente</th>
+                        <!--<th><i class="fas fa-file-pdf"></i></th>-->
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr v-for="item in info.modelos">
+                        <td>{{item.modelo}}</td>
+                        <td>{{item.cantidad}}</td>
+                        <td>{{item.pendiente}}</td>
+                    </tr>
+                </tbody>
+            </table>
+
+            <br />
+            <br />
+
+            <h5><i class="fas fa-chart-bar"></i> Por fabricante</h5>
+            <table class="table table-sm table-hover">
+                <thead>
+                    <tr>
+                        <th>Fabricante</th>
+                        <th>Cantidad</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr v-for="item in info.fabricante">
+                        <td>{{item.fabricante}}</td>
+                        <td>{{item.cantidad}}</td>
+                    </tr>
+                </tbody>
+            </table>
+
+
+        </div>
+        <br />
+
+        <div class="col">
+            <h5><i class="fas fa-chart-bar"></i> Por estado</h5>
+            <table class="table table-sm table-hover">
+                <thead>
+                    <tr>
+                        <th>Estado</th>
+                        <th>Cantidad</th>
+                        <th>Pendiente</th>
+                        <!--<th><i class="fas fa-file-pdf"></i></th>-->
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr v-for="item in info.estadosRep">
+                        <td>{{item.estado}}</td>
+                        <td>{{item.cantidad}}</td>
+                        <td>{{item.pendiente}}</td>
+                        <!--<td>{{item.docBajaOp}}</td>-->
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+
+    </div>
+    <br /><br /><br /><br />
+</div>
+
+
+
+@section Scripts {
+    <script type="text/javascript">
+        Vue.component('pie-chart', {
+            props: ['chartdata', 'options'],
+            extends: VueChartJs.Pie,
+            mounted() {
+                this.renderChart(this.chartdata, this.options)
+            }
+        });
+
+        Vue.component('bar-chart', {
+            props: ['chartdata', 'options'],
+            extends: VueChartJs.HorizontalBar,
+            mounted() {
+                this.renderChart(this.chartdata, this.options)
+            }
+        });
+
+        Vue.component('line-chart', {
+            props: ['chartdata', 'options'],
+            extends: VueChartJs.Line,
+            mounted() {
+                this.renderChart(this.chartdata, this.options)
+            }
+        });
+
+        var app = new Vue({
+            el: '#app',
+            data() {
+                return {
+                    info: [],
+                    cargado: false,
+                    mensaje: '',
+                    optionsO: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        plugins: { colorschemes: { scheme: 'tableau.Tableau10' } },
+                        legend: {
+                            display: false
+                        }
+                    },
+                    optionsLine: {
+                        responsive: true, maintainAspectRatio: false,
+                        plugins: { colorschemes: { scheme: 'tableau.Tableau10' } },
+                        scales: {
+                            yAxes: [{
+                                ticks: {
+                                    beginAtZero: false
+                                }
+                            }]
+                        },
+                        legend: {
+                            display: false
+                        }
+                    },
+                    optionsB: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        plugins: { colorschemes: { scheme: 'tableau.Tableau10' } }, scales: {
+                            xAxes: [{
+                                stacked: true
+                            }],
+                            yAxes: [{
+                                stacked: true
+                            }]
+                        }
+                    }
+                }
+            },
+            computed: {
+                myStylesBar() {
+                    return {
+                        height: `950px`,
+                        position: 'relative'
+                    }
+                },
+                myStylesPie() {
+                    return {
+                        height: `120px`,
+                        position: 'relative'
+                    }
+                },
+                myStylesLine() {
+                    return {
+                        height: `200px`,
+                        position: 'relative'
+                    }
+                },
+                porcentajeSubir() {
+                    return parseFloat(100-(this.info.pendientesSubir / this.info.total) * 100).toFixed(2) + '%';
+                },
+                otrasMarcas() {
+                    return parseInt((this.info.totales - this.info.cantidadHp - this.info.cantidadSharp));
+                }
+            },
+
+
+
+
+            mounted() {
+                this.tablero();
+            },
+            methods: {
+                tablero() {
+                    apiClient.get(`/Impresoras/TableroSharp`)
+                        .then(response => {
+                            this.cargado = true;
+                            //this.cargado = false;
+                            this.mensaje = '';
+                            this.info = response.data;
+                        }).catch(error => {
+                            this.mensaje = error.response.data;
+                            this.cargado = false;
+                        });
+                }
+            }
+        });
+    </script>
+}

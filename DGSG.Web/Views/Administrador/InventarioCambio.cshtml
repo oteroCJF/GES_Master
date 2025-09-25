@@ -1,0 +1,252 @@
+﻿
+@{
+    ViewData["Title"] = "Modificar inventario";
+    Layout = "~/Views/Shared/_Layout_Administrador.cshtml";
+}
+
+<h2><i class="fas fa-edit"></i> Modificar inventario</h2>
+
+<div id="app">
+    <form v-on:submit.prevent>
+        <div class="form-row">
+            <div class="form-group col-md-4">
+                <input type="number"
+                       class="form-control"
+                       id="inputInventario"
+                       placeholder="IMEI"
+                       autocomplete="off"
+                       v-on:keyup.enter="buscarImei(inputIMEI)"
+                       v-model.trim="inputIMEI">
+            </div>
+        </div>
+    </form>
+
+    <div class="card" v-if="inventario">
+        <h5 class="card-header">
+            <i class="fas fa-mobile-alt"></i> # {{inventario.id}} - {{inventario.tipoNombre}}
+        </h5>
+        <div class="card-body">
+            <div class="container">
+                @*<div class="form-group row">
+                    <div class="form-group col">
+                        <label>Marca</label>
+
+                        <select id="selectMarca"
+                                class="form-control"
+                                v-model="selectMarca"
+                                v-on:change="cambioMarca($event)">
+                            <option disabled value="null">Selecciona una marca</option>
+                            <option v-for="m in marcas"
+                                    :value="m.id"
+                                    :id="m.id">
+                                {{m.nombre}}
+                            </option>
+                        </select>
+
+                    </div>
+                    <div class="form-group col">
+                        <label>Modelo</label>
+
+                        <select class="form-control"
+                                id="inputModelo"
+                                v-model="selectModelo">
+                            <option disabled value="null">Selecciona un modelo</option>
+                            <option v-for="m in modelos"
+                                    :value="m.id"
+                                    :id="m.id">
+                                {{m.nombre}}
+                            </option>
+                        </select>
+
+                    </div>
+                </div>*@
+                <div class="form-group row">
+                    <div class="form-group col">
+                        <label for="inputImei">IMEI</label>
+                        <input type="number"
+                               v-model="inventario.imei"
+                               class="form-control"
+                               id="inputImei"
+                               disabled
+                               placeholder="IMEI">
+
+                    </div>
+                    <div class="form-group col">
+                        <label for="inputSIM">SIM</label>
+                        <input type="number"
+                               v-model="inventario.sim"
+                               class="form-control"
+                               id="inputSIM"
+                               placeholder="SIM">
+                    </div>
+                    <div class="form-group col">
+                        <label for="inputNumLinea">Número de linea</label>
+                        <input type="number"
+                               class="form-control"
+                               id="inputNumLinea"
+                               v-model="inventario.numeroDeLinea"
+                               placeholder="Número de linea">
+                    </div>
+                </div>
+            </div>
+            
+        <button type="submit"
+                class="btn btn-primary"
+                v-confirm="{ok: postObject, cancel: doNothing, message: 'Modificar inventario?'}">
+            Modificar
+        </button>
+        </div>
+    </div>
+</div>
+
+
+
+@section Scripts {
+    <script type="text/javascript">
+        Vue.use(Toasted, {
+            iconPack: 'fontawesome',
+            position: 'bottom-right',
+            duration: 3000,
+            keepOnHover: true
+        });
+        Vue.use(window.vuelidate.default);
+        moment.locale("es-us");
+        
+        const { required, minLength, numeric } = window.validators
+        Vue.use(VuejsDialog.main.default, {
+            html: true,
+            okText: 'OK',
+            cancelText: 'Cancelar',
+            animation: 'zoom'
+        });
+        
+        var app = new Vue({
+            el: '#app',
+            components: {},
+            data: {
+                inputIMEI: null,
+                inventario: null,
+                buscando: false,
+                marcas: null,
+                modelos: null,
+                selectMarca: null,
+                selectModelo: null
+            },
+            mounted: function () {
+                //this.cargarMarcas();
+            },
+            methods: {
+                buscarImei(imei) {
+                    this.buscando = true;
+                    var self = this;
+                    apiClient
+                        .get('/Administrador/BusquedaPorImei', {
+                            params: {
+                                imei: imei
+                            }
+                        })
+                        .then(response => {
+                            if (response.data == '') {
+                                this.inventario = null
+                                this.mensajeToast(2, 'Sin información', self);
+                            }
+                            else {
+                                this.inventario = response.data;
+                            }
+                            this.buscando = false;
+                        })
+                        .catch(error => {
+                            if (error.response) {
+                                //console.log(error.response.data);
+                                this.mensajeToast(2, error.response.data, self);
+                            }
+                            else
+                                this.mensajeToast(2, error, self);
+                            this.buscando = false;
+                        });
+                },
+                mensajeToast(tipo, mensaje, t) {
+                    if (tipo == 1)
+                        t.$toasted.success(mensaje, {
+                            icon: {
+                                name: 'check'
+                            }
+                        });
+                    else
+                        t.$toasted.error(mensaje, {
+                            icon: {
+                                name: 'times'
+                            }
+                        });
+                },
+                cargarMarcas() {
+                    apiClient.get(`/Administrador/GetMarcas`)
+                        .then(response => {
+                            //console.log(response);
+                            this.marcas = response.data
+                        }).catch(error => {
+                            this.mensaje = error.response.data;
+                            //this.cargandoArchivo = false;
+                        });
+                },
+                cambioMarca(event) {
+                    this.cargarModelosPorMarca(event.target.value)
+                },
+                cargarModelosPorMarca(idMarca) {
+                    apiClient.get(`/Administrador/GetModelosPorMarca`, {
+                        params: { id: idMarca }
+                    })
+                        .then(response => {
+                            this.modelos = response.data
+                        }).catch(error => {
+                            this.mensaje = error.response.data;
+                            //this.cargandoArchivo = false;
+                        });
+                },
+                cambioMarca(event) {
+                    this.cargarModelosPorMarca(event.target.value)
+                },
+                fechaMoment: function (fecha) {
+                    return moment(fecha).format('LLLL');
+                },
+                fechaHaceMoment: function (fecha) {
+                    return moment(fecha).fromNow();
+                },
+                doNothing() { },
+                postObject() {
+                    var self = this;
+                    axios({
+                        method: 'post',//cambiar API
+                        url: '/GES/api/Administrador/ModificarInventario',
+                        //url: '/api/Administrador/ModificarInventario',
+                        data: {
+                            "imei": this.inventario.imei,
+                            "sim": this.inventario.sim,
+                            "numero": this.inventario.numeroDeLinea
+                        },
+                        headers: {
+                        }
+                    })
+                        .then(response => {
+                            this.selectMarca = null;
+                            this.selectModelo = null;
+                            this.inventario = null;
+                            this.mensajeToast(1, 'Ok', self);
+                        })
+                        .catch((error) => {
+                            
+                            if (error.response) {
+                                //console.log(error.response.data); // => the response payload
+                                this.mensajeToast(2, error.response.data, self);
+                                
+                            }
+                            else {
+                                this.mensajeToast(2, 'error', self);
+                                
+                            }
+                        });
+                }
+            }
+        });
+    </script>
+}

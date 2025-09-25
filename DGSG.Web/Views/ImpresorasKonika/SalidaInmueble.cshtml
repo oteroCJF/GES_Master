@@ -1,0 +1,74 @@
+﻿
+@{
+    ViewData["Title"] = "SalidaInmueble";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+<h2><i class="fas fa-print"></i> Salida equipo</h2>
+
+<div id="app">
+    <div class="row">
+        <div class="col-12">
+            <form v-on:submit.prevent>
+                <div class="form-group">
+                    <label for="busqResguardo">Buscar equipos</label>
+
+                    <select id="busqResguardo"
+                            class="form-control"
+                            v-on:change="busquedaEstadoRep($event)"
+                            v-model="selectEstado">
+                        <option disabled value="">Seleccionar</option>
+                        <option v-for="item in estados"
+                                :value="item" 
+                                :key="item">{{item}}</option>
+                    </select>
+
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <div class="row">
+        <div class="col-12">
+            {{estados}}
+        </div>
+    </div>
+</div>
+
+@section Scripts  {
+    <script type="text/javascript">
+        var app = new Vue({
+            el: '#app',
+            data() {
+                return {
+                    info: null,
+                    textBusqueda: '',
+                    selectEstado:'',
+                    buscando: false,
+                    estados: null
+                }
+            },
+            mounted() {
+                this.estadosRep();
+            },
+            methods: {
+                estadosRep() {
+                    this.buscando = true;
+                    apiClient
+                        .get('/impresoras/GetEstadosRep')
+                        .then(response => {
+                            this.estados = response.data;
+                            this.buscando = false;
+                        })
+                        .catch(error => {
+                            //console.log(error);
+                            this.buscando = false;
+                        });
+                },
+                busquedaEstadoRep(e) {
+                    console.log(e.target.value);
+                }
+            }
+        });
+    </script>
+}

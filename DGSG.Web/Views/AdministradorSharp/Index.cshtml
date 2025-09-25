@@ -1,0 +1,203 @@
+﻿@{
+    ViewData["Title"] = "Tablero Admin Sharp";
+    Layout = "~/Views/Shared/_Layout_AdministradorSharp.cshtml";
+}
+
+<div id="app">
+    <h2><i class="fas fa-chart-bar"></i> Tablero</h2>
+
+    <div class="row" v-if="!cargado">
+        <div class="col-12 text-center">
+            <i class="fas fa-spinner fa-spin fa-8x"></i>
+        </div>
+    </div>
+
+    <div class="row" v-if="cargado">
+        <div class="col-4">
+            <table class="table table-sm table-hover table-bordered">
+                <thead class="thead-dark">
+                    <tr>
+                        <th>Marca</th>
+                        <th>Modelo</th>
+                        <th>Total</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr v-for="item in dataApi.r.listaMarcas">
+                        <td>{{item.marca}}</td>
+                        <td>{{item.modelo}}</td>
+                        <td>{{item.total}}</td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+        <div class="col-4">
+            <pie-chart v-if="cargado"
+                       :styles="myStylesPie"
+                       :chartdata="dataApi.pieMarcas"
+                       :options="optionsO"></pie-chart>
+
+        </div>
+        <div class="col-4">
+
+            <div class="card">
+                <div class="card-body">
+                    <h5 class="card-title">Total</h5>
+                    <p class="card-text">{{dataApi.r.totalRegistro}}</p>
+                </div>
+            </div>
+            
+        </div>
+    </div>
+
+    <div class="row" v-if="cargado">
+        <div class="col-12">            
+            <bar-chart :chartdata="dataApi.chartBarEstados"
+                                  :options="optionsB"
+                                  :styles="myStylesBar"></bar-chart>
+        </div>
+    </div>
+
+
+    <div class="row" v-if="cargado">
+        <div class="col-12">
+            <table class="table table-sm table-hover table-bordered">
+                <thead class="thead-dark">
+                    <tr>
+                        <th>Estado</th>
+                        <th>Total</th>
+                        <th>Con documentación</th>
+                        <th>Pendientes</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr class="text-center" v-for="item in dataApi.r.listaCircuito">
+                        <td>{{item.estado}}</td>
+                        <td>{{item.total}}</td>
+                        <td>{{item.conDocumento}}</td>
+                        <td>{{item.total - item.conDocumento}}</td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+        <div class="col-6"></div>
+    </div>
+
+</div>
+
+@section Scripts  {
+    <script type="text/javascript">
+
+        Vue.component('pie-chart', {
+            props: ['chartdata', 'options'],
+            extends: VueChartJs.Pie,
+            mounted() {
+                this.renderChart(this.chartdata, this.options)
+            }
+        });
+
+        Vue.component('bar-chart', {
+            props: ['chartdata', 'options'],
+            extends: VueChartJs.Bar,
+            mounted() {
+                this.renderChart(this.chartdata, this.options)
+            }
+        });
+
+        Vue.component('line-chart', {
+            props: ['chartdata', 'options'],
+            extends: VueChartJs.Line,
+            mounted() {
+                this.renderChart(this.chartdata, this.options)
+            }
+        });
+
+        var vm = new Vue({
+            el: '#app',
+            data: {
+                dataApi: Object,
+                cargado: false,
+                optionsO: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        colorschemes: { scheme: 'tableau.Tableau10' }
+                    },
+                    legend: {
+                        display: false
+                    }
+                },
+                optionsLine: {
+                    responsive: true, maintainAspectRatio: false,
+                    plugins: { colorschemes: { scheme: 'tableau.Tableau10' } },
+                    scales: {
+                        yAxes: [{
+                            ticks: {
+                                beginAtZero: false
+                            }
+                        }]
+                    },
+                    legend: {
+                        display: false
+                    }
+                },
+                optionsB: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: { colorschemes: { scheme: 'tableau.Tableau10' } }, scales: {
+                        xAxes: [{
+                            stacked: true
+                        }],
+                        yAxes: [{
+                            stacked: true
+                        }]
+                    }
+                }
+            },
+            mounted() {
+                this.getInfo();
+            },
+            computed: {
+                myStylesBar() {
+                    return {
+                        height: `500px`,
+                        position: 'relative'
+                    }
+                },
+                myStylesPie() {
+                    return {
+                        height: `281px`,
+                        position: 'relative'
+                    }
+                },
+                myStylesLine() {
+                    return {
+                        height: `200px`,
+                        position: 'relative'
+                    }
+                },
+                chartData: function () {
+                    return this.dataApi;
+                }
+            },
+            methods: {
+                getInfo() {
+                    this.cargado = false;
+                    apiClient
+                        .get('/Graficas/GraficasTableroSharp', {
+                            params: {}
+                        })
+                        .then(response => {
+                            this.cargado = true;
+                            this.dataApi = response.data;
+                            //console.log(this.dataApi);
+                        })
+                        .catch(error => {
+                            this.cargado = false;
+                            console.log(error);
+                        });
+                }
+            }
+        });
+    </script>
+}

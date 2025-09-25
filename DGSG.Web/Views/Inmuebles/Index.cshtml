@@ -1,0 +1,869 @@
+﻿@{
+    Layout = null;
+}
+
+<!DOCTYPE html>
+
+<html>
+<head>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Inmuebles</title>
+
+    <script src="~/js/sitePlugins.min.js"></script>
+    <script src="~/js/site.min.js"></script>
+
+    <script src="~/lib/highcharts/maps/highmaps.js"></script>
+    <script src="~/lib/highcharts/maps/modules/exporting.js"></script>
+    <script src="~/lib/highcharts/maps/modules/offline-exporting.js"></script>
+    <script src="~/lib/highcharts/maps/proj4.js"></script>
+
+    <script src="~/lib/highcharts/maps/mapdata/countries/mx/mx-all.js"></script>
+
+    <link href="~/css/site.min.css" rel="stylesheet" />
+
+</head>
+<body>
+
+    <div id="app">
+        <div id="container" style="height:100vh;"></div>
+        <p-sidebar :visible.sync="visibleLeft"
+                   :baseZIndex="1000" position="left">
+            <h5>Inmuebles</h5>
+            <div class="row">
+                <div class="col" style="overflow-y:scroll;max-height: 100vh;">
+                    <div class="card mb-2" v-for="inmueble in inmuebles">
+                        <div class="card-header">
+                            <i class="fas fa-building"></i> {{inmueble.nombre}}
+                        </div>
+                        <div class="card-body">
+                            <label>{{inmueble.clave}}</label>
+                            <label>{{inmueble.titular}}</label>
+                            <a class="btn btn-primary btn-sm"
+                               :href="'/GES/inmuebles/Generarpdf/' + inmueble.pkInmueble"
+                               target="_blank">
+                                <i class="fas fa-file-pdf"></i> Ficha
+                            </a>
+                            @*<a class="btn btn-info btn-sm" href="#">
+                                    <i class="fas fa-info-circle"></i> Info
+                                </a>*@
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </p-sidebar>
+
+        <p-sidebar :visible.sync="visibleFull"
+                   :baseZIndex="1000" position="full">
+            <div class="container" v-if="selectInmueble">
+                <div class="row">
+                    <div class="col-3 d-flex align-content-center flex-wrap">
+                        <img v-bind:src="'/GES/img/titulares/'+selectInmueble.fcExpediente+'.jpg'"
+                             class="img-thumbnail" style="max-width:130px;max-height:270px" />
+                    </div>
+                    <div class="col-6 d-flex align-content-center flex-wrap">
+                        <h2>{{selectInmueble.fcTitular}} <span class="badge badge-secondary">{{selectInmueble.fcPuesto}}</span></h2>
+                    </div>
+                    <div class="col-3">
+                        <div class="row">
+                            <div class="col-4">Celular</div>
+                            <div class="col-8">{{selectInmueble.fcCelular}}</div>
+                        </div>
+                        <div class="row">
+                            <div class="col-4">Extensión</div>
+                            <div class="col-8">{{selectInmueble.fcExtension}}</div>
+                        </div>
+                        <div class="row">
+                            <div class="col-4">Conmutador</div>
+                            <div class="col-8">{{selectInmueble.fcConmutador}}</div>
+                        </div>
+                    </div>
+                </div>
+                <hr />
+                <div class="row">
+                    <div class="col-1"><b>Nombre</b></div>
+                    <div class="col-2">{{selectInmueble.fcNombre}}</div>
+                    <div class="col-1"><b>Localidad</b></div>
+                    <div class="col-2">{{selectInmueble.fcLocalidad}}</div>
+                    <div class="col-1"><b>Dirección</b></div>
+                    <div class="col-5">{{selectInmueble.fcDireccion}}</div>
+                </div>
+                <hr />
+                <div class="row">
+                    <div class="col">
+                        <p-tabview>
+                            <p-tabpanel header="Información">
+
+                                @*<div class="card">*@
+                                @*<h5 class="card-header">Información</h5>*@
+                                @*<div class="card-body">*@
+
+                                @*<div class="row">
+                                    <div class="col">
+                                        Dirección:
+                                    </div>
+                                    <div class="col">
+                                        {{selectInmueble.fcDireccion}}
+                                    </div>
+                                </div>*@
+                                <div class="row">
+                                    <div class="col">
+                                        Régimen:
+                                    </div>
+                                    <div class="col">
+                                        {{selectInmueble.fcRegimen}}
+                                    </div>
+                                </div>
+                                <div class="row">
+                                    <div class="col">
+                                        Teléfono:
+                                    </div>
+                                    <div class="col">
+                                        {{selectInmueble.fcConmutador}}
+                                    </div>
+                                </div>
+                                <div class="row">
+                                    <div class="col">
+                                        m2 de superficie:
+                                    </div>
+                                    <div class="col">
+                                        {{selectInmueble.fnMetros2Terreno}}
+                                    </div>
+                                </div>
+                                <div class="row">
+                                    <div class="col">
+                                        m2 de consutracción
+                                    </div>
+                                    <div class="col">
+                                        {{selectInmueble.fnMetros2Construccion}}
+                                    </div>
+                                </div>
+                                <div class="row">
+                                    <div class="col">
+                                        Pisos
+                                    </div>
+                                    <div class="col">
+                                        {{selectInmueble.fcRegimen}}
+                                    </div>
+                                </div>
+                                <div class="row">
+                                    <div class="col">
+                                        Monto asegurado del inmueble:
+                                    </div>
+                                    <div class="col">
+                                        {{selectInmueble.fiNiveles}}
+                                    </div>
+                                </div>
+                                <div class="row">
+                                    <div class="col">
+                                        Presupuesto total anual autorizado
+                                    </div>
+                                    <div class="col">
+                                        {{selectInmueble.fnPresupuestoAnual |  | toCurrency}}
+                                    </div>
+                                </div>
+                                <div class="row">
+                                    <div class="col">
+                                        Unidades administrativas
+                                    </div>
+                                    <div class="col">
+                                        {{selectInmueble.fiUnidadesAdministrativas}}
+                                    </div>
+                                </div>
+                                <div class="row">
+                                    <div class="col">
+                                        Organos juridisccionales
+                                    </div>
+                                    <div class="col">
+                                        {{selectInmueble.fiOrganosJurisdiccionales}}
+                                    </div>
+                                </div>
+                                <div class="row">
+                                    <div class="col">
+                                        Total de servidores públicos
+                                    </div>
+                                    <div class="col">
+                                        {{selectInmueble.fiServidoresPublicos}}
+                                    </div>
+                                </div>
+                                <div class="row">
+                                    <div class="col">
+                                        Relación Clientes/Admon. Del edificio
+                                    </div>
+                                    <div class="col">
+                                        {{selectInmueble.fcRelacionClientes}}
+                                    </div>
+                                </div>
+                                @*</div>*@
+                                @*</div>*@
+                            </p-tabpanel>
+                            <p-tabpanel header="Edificio">
+                                <div class="row">
+                                    <div class="col-3">
+                                        Aulas
+                                    </div>
+                                    <div class="col-3">
+                                        <i v-bind:class="{ 'fas fa-check text-success' : selectInmueble.flAulas, 'fas fa-times text-danger':!selectInmueble.flAulas}"></i>
+                                    </div>
+                                    <div class="col-3">
+                                        Fotocopiado
+                                    </div>
+                                    <div class="col-3">
+                                        <i v-bind:class="{ 'fas fa-check text-success' : selectInmueble.flFotocopiado, 'fas fa-times text-danger':!selectInmueble.flFotocopiado}"></i>
+                                    </div>
+                                </div>
+                                <div class="row">
+                                    <div class="col-3">
+                                        Cafeteria
+                                    </div>
+                                    <div class="col-3">
+                                        <i v-bind:class="{ 'fas fa-check text-success' : selectInmueble.flCafeteria, 'fas fa-times text-danger':!selectInmueble.flCafeteria}"></i>
+                                    </div>
+                                    <div class="col-3">
+                                        Cendi
+                                    </div>
+                                    <div class="col-3">
+                                        <i v-bind:class="{ 'fas fa-check text-success' : selectInmueble.flCendi, 'fas fa-times text-danger':!selectInmueble.flCendi}"></i>
+                                    </div>
+                                </div>
+                                <div class="row">
+                                    <div class="col-3">
+                                        Estancia Infantil
+                                    </div>
+                                    <div class="col-3">
+                                        <i v-bind:class="{ 'fas fa-check text-success' : selectInmueble.flEstanciaInfantil, 'fas fa-times text-danger':!selectInmueble.flEstanciaInfantil}"></i>
+                                    </div>
+
+                                    <div class="col-3">
+                                        Servicio Medico
+                                    </div>
+                                    <div class="col-3">
+                                        <i v-bind:class="{ 'fas fa-check text-success' : selectInmueble.flServicioMedico, 'fas fa-times text-danger':!selectInmueble.flServicioMedico}"></i>
+                                    </div>
+                                </div>
+                                <div class="row">
+                                    <div class="col-3">
+                                        Comedor General
+                                    </div>
+                                    <div class="col-3">
+                                        <i v-bind:class="{ 'fas fa-check text-success' : selectInmueble.flComedorGeneral, 'fas fa-times text-danger':!selectInmueble.flComedorGeneral}"></i>
+                                    </div>
+
+                                    <div class="col-3">
+                                        Comedor Ejecutivo
+                                    </div>
+                                    <div class="col-3">
+                                        <i v-bind:class="{ 'fas fa-check text-success' : selectInmueble.flComedorEjecutivo, 'fas fa-times text-danger':!selectInmueble.flComedorEjecutivo}"></i>
+                                    </div>
+                                </div>
+                                <div class="row">
+                                    <div class="col-3">
+                                        Sala Lactansia
+                                    </div>
+                                    <div class="col-3">
+                                        <i v-bind:class="{ 'fas fa-check text-success' : selectInmueble.flSalaLactansia, 'fas fa-times text-danger':!selectInmueble.flSalaLactansia}"></i>
+                                    </div>
+
+                                    <div class="col-3">
+                                        Areas Verdes
+                                    </div>
+                                    <div class="col-3">
+                                        <i v-bind:class="{ 'fas fa-check text-success' : selectInmueble.flAreasVerdes, 'fas fa-times text-danger':!selectInmueble.flAreasVerdes}"></i>
+                                    </div>
+                                </div>
+                                <div class="row">
+                                    <div class="col-3">
+                                        Rampa
+                                    </div>
+                                    <div class="col-3">
+                                        <i v-bind:class="{ 'fas fa-check text-success' : selectInmueble.flRampa, 'fas fa-times text-danger':!selectInmueble.flRampa}"></i>
+                                    </div>
+
+                                    <div class="col-3">
+                                        Baños
+                                    </div>
+                                    <div class="col-3">
+                                        <i v-bind:class="{ 'fas fa-check text-success' : selectInmueble.flBanos, 'fas fa-times text-danger':!selectInmueble.flBanos}"></i>
+                                    </div>
+                                </div>
+                                <div class="row">
+                                    <div class="col-3">
+                                        Reservado Espacios Publicos
+                                    </div>
+                                    <div class="col-3">
+                                        <i v-bind:class="{ 'fas fa-check text-success' : selectInmueble.flReservadoEspaciosPublicos, 'fas fa-times text-danger':!selectInmueble.flReservadoEspaciosPublicos}"></i>
+                                    </div>
+
+                                    <div class="col-3">
+                                        Guia Podo Tactil
+                                    </div>
+                                    <div class="col-3">
+                                        <i v-bind:class="{ 'fas fa-check text-success' : selectInmueble.flGuiaPodoTactil, 'fas fa-times text-danger':!selectInmueble.flGuiaPodoTactil}"></i>
+                                    </div>
+                                </div>
+                                <div class="row">
+                                    <div class="col-3">
+                                        Barras Atención
+                                    </div>
+                                    <div class="col-3">
+                                        <i v-bind:class="{ 'fas fa-check text-success' : selectInmueble.flBarrasAtencion, 'fas fa-times text-danger':!selectInmueble.flBarrasAtencion}"></i>
+                                    </div>
+                                    <div class="col-3">
+                                        Mapas Hapticos
+                                    </div>
+                                    <div class="col-3">
+                                        <i v-bind:class="{ 'fas fa-check text-success' : selectInmueble.flMapasHapticos, 'fas fa-times text-danger':!selectInmueble.flMapasHapticos}"></i>
+                                    </div>
+                                </div>
+                                <div class="row">
+                                    <div class="col-3">
+                                        UPS
+                                    </div>
+                                    <div class="col-3">
+                                        <i v-bind:class="{ 'fas fa-check text-success' : selectInmueble.flUPS, 'fas fa-times text-danger':!selectInmueble.flUPS}"></i>
+                                    </div>
+                                    <div class="col-3">
+                                        Subestación Electrica
+                                    </div>
+                                    <div class="col-3">
+                                        <i v-bind:class="{ 'fas fa-check text-success' : selectInmueble.flSubestacionElectrica, 'fas fa-times text-danger':!selectInmueble.flSubestacionElectrica}"></i>
+                                    </div>
+                                </div>
+                                <div class="row">
+                                    <div class="col-3">
+                                        Aire Acondicionado
+                                    </div>
+                                    <div class="col-3">
+                                        <i v-bind:class="{ 'fas fa-check text-success' : selectInmueble.flAireAcondicionado, 'fas fa-times text-danger':!selectInmueble.flAireAcondicionado}"></i>
+                                    </div>
+                                    <div class="col-3">
+                                        Rayos X
+                                    </div>
+                                    <div class="col-3">
+                                        <i v-bind:class="{ 'fas fa-check text-success' : selectInmueble.flRayosX, 'fas fa-times text-danger':!selectInmueble.flRayosX}"></i>
+                                    </div>
+                                </div>
+                                <div class="row">
+                                    <div class="col-3">
+                                        Aros Detectores
+                                    </div>
+                                    <div class="col-3">
+                                        <i v-bind:class="{ 'fas fa-check text-success' : selectInmueble.flArosDetectores, 'fas fa-times text-danger':!selectInmueble.flArosDetectores}"></i>
+                                    </div>
+                                    <div class="col-3">
+                                        Circuito Cerrado TV
+                                    </div>
+                                    <div class="col-3">
+                                        <i v-bind:class="{ 'fas fa-check text-success' : selectInmueble.flCircuitoCerradoTV, 'fas fa-times text-danger':!selectInmueble.flCircuitoCerradoTV}"></i>
+                                    </div>
+                                </div>
+                                <div class="row">
+                                    <div class="col-3">
+                                        Detector de Humo
+                                    </div>
+                                    <div class="col-3">
+                                        <i v-bind:class="{ 'fas fa-check text-success' : selectInmueble.flDetectorHumo, 'fas fa-times text-danger':!selectInmueble.flDetectorHumo}"></i>
+                                    </div>
+                                    <div class="col-3">
+                                        Sistema Hidroneumatico
+                                    </div>
+                                    <div class="col-3">
+                                        <i v-bind:class="{ 'fas fa-check text-success' : selectInmueble.flSistemaHidroneumatico, 'fas fa-times text-danger':!selectInmueble.flSistemaHidroneumatico}"></i>
+                                    </div>
+                                </div>
+                                <div class="row">
+                                    <div class="col-3">
+                                        Instalaciones Sanitarias
+                                    </div>
+                                    <div class="col-3">
+                                        <i v-bind:class="{ 'fas fa-check text-success' : selectInmueble.flInstalacionesSanitarias, 'fas fa-times text-danger':!selectInmueble.flInstalacionesSanitarias}"></i>
+                                    </div>
+                                    <div class="col-3">
+                                        Agua Potable
+                                    </div>
+                                    <div class="col-3">
+                                        <i v-bind:class="{ 'fas fa-check text-success' : selectInmueble.flAguaPotable, 'fas fa-times text-danger':!selectInmueble.flAguaPotable}"></i>
+                                    </div>
+                                </div>
+                                <div class="row">
+                                    <div class="col-3">
+                                        Contenedores de basura
+                                    </div>
+                                    <div class="col-3">
+                                        <i v-bind:class="{ 'fas fa-check text-success' : selectInmueble.flContenedoresBasura, 'fas fa-times text-danger':!selectInmueble.flContenedoresBasura}"></i>
+                                    </div>
+                                    <div class="col-3">
+                                        Señalamiento Braile
+                                    </div>
+                                    <div class="col-3">
+                                        <i v-bind:class="{ 'fas fa-check text-success' : selectInmueble.flSenalamientoBraile, 'fas fa-times text-danger':!selectInmueble.flSenalamientoBraile}"></i>
+                                    </div>
+                                </div>
+                            </p-tabpanel>
+                            <p-tabpanel header="Presupuesto">
+                                <div class="row">
+                                    <div class="col">
+                                        <table class="table table-sm table-striped table-hover">
+                                            <thead>
+                                                <tr>
+                                                    <th>Concepto</th>
+                                                    <th>Autorizado</th>
+                                                    <th>Pagado</th>
+                                                    <th>Disponible</th>
+                                                    <th>
+
+                                                    </th>
+                                                </tr>
+                                            </thead>
+                                            <tbody>
+                                                <tr>
+                                                    <td>PAE</td>
+                                                    <td>{{selectInmueble.fnMontoPAE | toCurrency}}</td>
+                                                    <td>{{selectInmueble.fnMontoPagadoPAE  | toCurrency}}</td>
+                                                    <td>{{selectInmueble.fnMontoPAE - selectInmueble.fnMontoPagadoPAE  | toCurrency}}</td>
+                                                    <td>
+                                                        <pie-chart :styles="myStylesPie"
+                                                                   :chartdata="piePAEData"
+                                                                   :key="this.selectInmueble.pkInmueble"
+                                                                   :options="optionsO"></pie-chart>
+                                                    </td>
+                                                </tr>
+                                                <tr>
+                                                    <td>Fondo fijo</td>
+                                                    <td>{{selectInmueble.fnMontoFondoFijo  | toCurrency}}</td>
+                                                    <td>{{selectInmueble.fnMontoPagadoFondoFijo  | toCurrency}}</td>
+                                                    <td>{{selectInmueble.fnMontoFondoFijo - selectInmueble.fnMontoPagadoFondoFijo  | toCurrency}}</td>
+                                                    <td>
+                                                        <pie-chart :styles="myStylesPie"
+                                                                   :chartdata="pieFondoFijoData"
+                                                                   :key="this.selectInmueble.pkInmueble"
+                                                                   :options="optionsO"></pie-chart>
+                                                    </td>
+                                                </tr>
+                                                <tr>
+                                                    <td>Alimentos</td>
+                                                    <td>{{selectInmueble.fnMontoAutorizadoAlimentos  | toCurrency}}</td>
+                                                    <td>{{selectInmueble.fnMontoPagadoAlimentos  | toCurrency}}</td>
+                                                    <td>{{selectInmueble.fnMontoAutorizadoAlimentos - selectInmueble.fnMontoPagadoAlimentos  | toCurrency}}</td>
+                                                    <td>
+                                                        <pie-chart :styles="myStylesPie"
+                                                                   :chartdata="pieAlimentosData"
+                                                                   :key="this.selectInmueble.pkInmueble"
+                                                                   :options="optionsO"></pie-chart>
+                                                    </td>
+                                                </tr>
+                                                <tr>
+                                                    <td>Bibliografía jurídica</td>
+                                                    <td>{{selectInmueble.fnMontoAutorizadoBlibJuridica  | toCurrency}}</td>
+                                                    <td>{{selectInmueble.fnMontoPagadoBlibJuridica  | toCurrency}}</td>
+                                                    <td>{{selectInmueble.fnMontoAutorizadoBlibJuridica - selectInmueble.fnMontoPagadoBlibJuridica  | toCurrency}}</td>
+                                                    <td>
+                                                        <pie-chart :styles="myStylesPie"
+                                                                   :chartdata="pieBlibJuridicaData"
+                                                                   :key="this.selectInmueble.pkInmueble"
+                                                                   :options="optionsO"></pie-chart>
+                                                    </td>
+                                                </tr>
+                                                <tr>
+                                                    <td>Revisiones medicas</td>
+                                                    <td>{{selectInmueble.fnMontoAutorizadoRevMedicas  | toCurrency}}</td>
+                                                    <td>{{selectInmueble.fnMontoPagadoRevMedicas  | toCurrency}}</td>
+                                                    <td>{{selectInmueble.fnMontoAutorizadoRevMedicas - selectInmueble.fnMontoPagadoRevMedicas  | toCurrency}}</td>
+                                                    <td>
+                                                        <pie-chart :styles="myStylesPie"
+                                                                   :chartdata="pieRevMedicasData"
+                                                                   :key="this.selectInmueble.pkInmueble"
+                                                                   :options="optionsO"></pie-chart>
+                                                    </td>
+                                                </tr>
+                                                <tr>
+                                                    <td><b>Total</b></td>
+                                                    <td>{{selectInmueble.fnTotalPagado + selectInmueble.fnTotalDisponible  | toCurrency}}</td>
+                                                    <td>{{selectInmueble.fnTotalPagado  | toCurrency}}</td>
+                                                    <td>{{selectInmueble.fnTotalDisponible  | toCurrency}}</td>
+                                                    <td>
+                                                        <pie-chart :styles="myStylesPie"
+                                                                   :chartdata="pieTotalData"
+                                                                   :key="this.selectInmueble.pkInmueble"
+                                                                   :options="optionsO"></pie-chart>
+                                                    </td>
+                                                </tr>
+                                            </tbody>
+                                        </table>
+                                    </div>
+                                </div>
+                            </p-tabpanel>
+                        </p-tabview>
+                    </div>
+                </div>
+
+                <div class="row">
+                    <div class="col">
+                        <a class="btn btn-primary btn-lg mt-2"
+                           :href="'/GES/inmuebles/Generarpdf/' + selectInmueble.pkInmueble"
+                           target="_blank">
+                            <i class="fas fa-file-pdf"></i> Ficha
+                        </a>
+                    </div>
+                </div>
+            </div>
+            @*{{selectInmueble}}*@
+        </p-sidebar>
+    </div>
+
+    <script type="text/javascript">
+        var dataMap = [
+            ['mx-3622', 0],
+            ['mx-bc', 1],
+            ['mx-bs', 2],
+            ['mx-so', 3],
+            ['mx-cl', 4],
+            ['mx-na', 5],
+            ['mx-cm', 6],
+            ['mx-qr', 7],
+            ['mx-mx', 8],
+            ['mx-mo', 9],
+            ['mx-df', 10],
+            ['mx-qt', 11],
+            ['mx-tb', 12],
+            ['mx-cs', 13],
+            ['mx-nl', 14],
+            ['mx-si', 15],
+            ['mx-ch', 16],
+            ['mx-ve', 17],
+            ['mx-za', 18],
+            ['mx-ag', 19],
+            ['mx-ja', 20],
+            ['mx-mi', 21],
+            ['mx-oa', 22],
+            ['mx-pu', 23],
+            ['mx-gr', 24],
+            ['mx-tl', 25],
+            ['mx-tm', 26],
+            ['mx-co', 27],
+            ['mx-yu', 28],
+            ['mx-dg', 29],
+            ['mx-gj', 30],
+            ['mx-sl', 31],
+            ['mx-hg', 32]
+        ];
+
+        Vue.filter('toCurrency', function (value) {
+            if (typeof value !== "number") {
+                return value;
+            }
+            var formatter = new Intl.NumberFormat('en-US', {
+                style: 'currency',
+                currency: 'USD',
+                minimumFractionDigits: 2
+            });
+            return formatter.format(value);
+        });
+
+        Vue.component('pie-chart', {
+            props: ['chartdata', 'options'],
+            extends: VueChartJs.Pie,
+            mounted() {
+                this.renderChart(this.chartdata, this.options)
+            }
+        });
+
+        var app = new Vue({
+            el: '#app',
+            data: {
+                dataMap: dataMap,
+                mapPoint: [],
+                visibleLeft: false,
+                visibleFull: false,
+                buscando: false,
+                inmuebles: null,
+                selectInmueble: null,
+                optionsO: {
+                    responsive: true, maintainAspectRatio: false,
+                    plugins: {
+                        colorschemes: { scheme: 'tableau.Tableau10' }
+                    },
+                    legend: { display: false }
+                }
+            },
+            computed: {
+                myStylesPie() {
+                    return {
+                        height: `50px`,
+                        width: `190px`,
+                        position: 'relative'
+                    }
+                },
+                piePAEData() {
+                    //console.log(this.selectInmueble.fnMontoPagadoPAE);
+                    //console.log(this.selectInmueble.fnMontoPAE - this.selectInmueble.fnMontoPagadoPAE);
+                    return {
+                        datasets: [{
+                            data: [
+                                this.selectInmueble.fnMontoPagadoPAE,
+                                this.selectInmueble.fnMontoPAE - this.selectInmueble.fnMontoPagadoPAE
+                            ],
+                            label: 'Dataset 1'
+                        }],
+                        labels: [
+                            'Pagado',
+                            'Disponible'
+                        ]
+                    };
+                },
+                pieFondoFijoData() {
+                    return {
+                        datasets: [{
+                            data: [
+                                this.selectInmueble.fnMontoPagadoFondoFijo,
+                                this.selectInmueble.fnMontoFondoFijo - this.selectInmueble.fnMontoPagadoFondoFijo
+                            ],
+                            label: 'Dataset 1'
+                        }],
+                        labels: [
+                            'Pagado',
+                            'Disponible'
+                        ]
+                    };
+                },
+                pieAlimentosData() {
+                    return {
+                        datasets: [{
+                            data: [
+                                this.selectInmueble.fnMontoPagadoAlimentos,
+                                this.selectInmueble.fnMontoAutorizadoAlimentos - this.selectInmueble.fnMontoPagadoAlimentos
+                            ],
+                            label: 'Dataset 1'
+                        }],
+                        labels: [
+                            'Pagado',
+                            'Disponible'
+                        ]
+                    };
+                },
+                pieBlibJuridicaData() {
+                    return {
+                        datasets: [{
+                            data: [
+                                this.selectInmueble.fnMontoPagadoBlibJuridica,
+                                this.selectInmueble.fnMontoAutorizadoBlibJuridica - this.selectInmueble.fnMontoPagadoBlibJuridica
+                            ],
+                            label: 'Dataset 1'
+                        }],
+                        labels: [
+                            'Pagado',
+                            'Disponible'
+                        ]
+                    };
+                },
+                pieRevMedicasData() {
+                    return {
+                        datasets: [{
+                            data: [
+                                this.selectInmueble.fnMontoPagadoRevMedicas,
+                                this.selectInmueble.fnMontoAutorizadoRevMedicas - this.selectInmueble.fnMontoPagadoRevMedicas
+                            ],
+                            label: 'Dataset 1'
+                        }],
+                        labels: [
+                            'Pagado',
+                            'Disponible'
+                        ]
+                    };
+                },
+                pieTotalData() {
+                    return {
+                        datasets: [{
+                            data: [
+                                this.selectInmueble.fnTotalPagado,
+                                this.selectInmueble.fnTotalDisponible
+                            ],
+                            label: 'Dataset 1'
+                        }],
+                        labels: [
+                            'Pagado',
+                            'Disponible'
+                        ]
+                    };
+                }
+            },
+            components: {
+                'p-sidebar': sidebar,
+                'p-tabview': tabview,
+                'p-tabpanel': tabpanel
+            },
+            mounted: function () {
+                console.log('mounted');
+                Highcharts.mapChart('container', {
+                    chart: {
+                        map: 'countries/mx/mx-all',
+                        borderWidth: 1,
+                        events: {
+                            load: function () {
+                                //this.chartMap.addSeries(points);
+
+                                var points = {
+                                    type: 'mappoint',
+                                    animation: {
+                                        duration: 1000
+                                    },
+                                    name: 'Inmuebles',
+                                    color: Highcharts.getOptions().colors[6],
+                                    data: null
+                                }
+
+                                apiClient
+                                    .get('/Inmueble/GetPoints')
+                                    .then(response => {
+                                        points.data = response.data;
+
+                                        let chartDom = document.getElementById("container");
+                                        let chart = Highcharts.charts[Highcharts.attr(chartDom, 'data-highcharts-chart')];
+                                        chart.addSeries(points);
+                                    })
+                                    .catch(error => {
+                                        //console.log(error);
+                                        this.buscando = false;
+                                    });
+
+                            }
+                        },
+                    },
+                    colorAxis: {
+                        min: 0,
+                        minColor: '#7C728D',
+                        maxColor: '#33246A'
+                    },
+                    legend: {
+                        enabled: false
+                    },
+                    title: {
+                        text: 'Inmuebles'
+                    },
+                    tooltip: {
+                        pointFormat: '<b>{point.name}</b>'
+                    },
+                    subtitle: {
+                        //text: 'Source map: <a href="http://code.highcharts.com/mapdata/countries/mx/mx-all.js">Mexico</a>'
+                    },
+                    mapNavigation: {
+                        enabled: true,
+                        buttonOptions: {
+                            verticalAlign: 'bottom'
+                        }
+                    },
+                    plotOptions: {
+                        series: {},
+                        map: {
+                            cursor: 'pointer',
+                            point: {
+                                events: {
+                                    click: (estado) => {
+                                        //console.log(this);
+                                        //console.log(estado);
+                                        //console.log(estado.point.value);
+
+                                        this.abrirPanel();
+                                        this.obtenerInmuebles(estado.point.value);
+                                        //console.log(this.visibleLeft);
+                                        //var text = '<b>Clicked point</b><br>Series: ' + this.series.name +
+                                        //    '<br>Point: ' + this.name + ' (' + this.value + '/km²)',
+                                        //    chart = this.series.chart;
+                                        //if (!chart.clickLabel) {
+                                        //    chart.clickLabel = chart.renderer.label(text, 0, 250)
+                                        //        .css({
+                                        //            width: '180px'
+                                        //        })
+                                        //        .add();
+                                        //} else {
+                                        //    chart.clickLabel.attr({
+                                        //        text: text
+                                        //    });
+                                        //}
+                                    }
+                                }
+                            }
+                        },
+                        mappoint: {
+                            cursor: 'pointer',
+                            events: {
+                                click: (inmueble) => {
+                                    //console.log(inmueble);
+                                    this.abrirPanelFull();
+                                    this.infoInmueble(inmueble.point.options.pkInmueble);
+                                }
+                            }
+                        }
+                    },
+                    series: [{
+                        animation: {
+                            duration: 1000
+                        },
+                        data: dataMap,
+                        type: 'map',
+                        name: 'Circuito',
+                        states: {
+                            hover: {
+                                color: '#33246A'
+                            }
+                        },
+                        dataLabels: {
+                            enabled: true,
+                            format: '{point.name}'
+                        }
+                    }]
+                });
+            },
+            created: function () {
+                console.log('created');
+
+            },
+            methods: {
+                abrirPanel: function () {
+                    this.visibleLeft = true;
+                    //console.log('abrir panel');
+                },
+                abrirPanelFull: function () {
+                    this.visibleFull = true;
+                },
+                obtenerInmuebles: function (id) {
+                    this.buscando = true;
+                    apiClient
+                        .get('/Inmueble/GetInfoInmueblePorEstado', {
+                            params: {
+                                Circuito: id
+                            }
+                        })
+                        .then(response => {
+                            //console.log(response.data);
+                            this.inmuebles = response.data;
+                            this.buscando = false;
+                        })
+                        .catch(error => {
+                            // console.log(error);
+                            this.buscando = false;
+                        });
+                },
+                infoInmueble: function (id) {
+                    this.buscando = true;
+
+                    apiClient
+                        .get('/Inmueble/GetInfoInmueble', {
+                            params: {
+                                id: id
+                            }
+                        })
+                        .then(response => {
+                            this.selectInmueble = response.data;
+                            this.buscando = false;
+                        })
+                        .catch(error => {
+                            //console.log(error);
+                            this.buscando = false;
+                        });
+                }
+            }
+        });
+    </script>
+</body>
+
+</html>

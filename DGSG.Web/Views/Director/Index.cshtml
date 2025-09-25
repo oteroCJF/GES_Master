@@ -1,0 +1,120 @@
+﻿@{
+    ViewData["Title"] = "Index";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+<h2><i class="fas fa-chart-line"></i> Tablero</h2>
+<div id="app">
+    <div class="row">
+        <div class="col">
+            <pie-chart v-if="cargado" :chartdata="dataApi.pieTotales" :options="optionsO"></pie-chart>
+        </div>
+        <div class="col">
+            <div class="row">
+                <div class="col">
+                    <div class="card border-primary">
+                        <div class="card-body">
+                            <h5 class="card-title">Total</h5>
+                            <p class="card-text" v-if="cargado">{{dataApi.total}}</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <br />
+            <div class="row">
+                <div class="col">
+                    <div class="card border-primary">
+                        <div class="card-body">
+                            <h5 class="card-title">Pendientes</h5>
+                            <p class="card-text" v-if="cargado">{{dataApi.totalPendiente}}</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <h2><i class="fas fa-building"></i>Inmuebles</h2>
+    <div class="row">
+        <div class="col">
+            <bar-chart v-if="cargado" :chartdata="dataApi.barTotales" :options="optionsB"></bar-chart>
+        </div>
+    </div>
+    <div class="row mt-4">
+        <div class="col">
+            <table class="table table-hover">
+                <thead class="">
+                    <tr>
+                        <th scope="col">Clave</th>
+                        <th scope="col">Nombre</th>
+                        <th scope="col">Total</th>
+                        <th scope="col">Pendiente</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr v-if="cargado" v-for="inmueble in dataApi.inmuebles">
+                        <td>{{inmueble.clave}}</td>
+                        <td>{{inmueble.nombre}}</td>
+                        <td>{{inmueble.total}}</td>
+                        <td>{{inmueble.pendiente}}</td>
+                    </tr>
+                </tbody>
+            </table>
+            <br /><br />
+        </div>
+    </div>
+</div>
+
+
+@section Scripts  {
+    <script type="text/javascript">
+
+        Vue.component('pie-chart', {
+            props: ['chartdata', 'options'],
+            extends: VueChartJs.Pie,
+            mounted() {
+                this.renderChart(this.chartdata, this.options)
+            }
+        });
+
+        Vue.component('bar-chart', {
+            props: ['chartdata', 'options'],
+            extends: VueChartJs.HorizontalBar,
+            mounted() {
+                this.renderChart(this.chartdata, this.options)
+            }
+        });
+
+        var vm = new Vue({
+            el: '#app',
+            data: {
+                dataApi: Object,
+                cargado: false,
+                optionsO: { responsive: true, maintainAspectRatio: false, plugins: { colorschemes: { scheme: 'office.Celestial6' } } },
+                optionsB: {
+                    responsive: true, maintainAspectRatio: false, plugins: { colorschemes: { scheme: 'office.Celestial6' } }, scales: {
+                        xAxes: [{
+                            stacked: true
+                        }],
+                        yAxes: [{
+                            stacked: true
+                        }]
+                    }
+                }
+            },
+            mounted() {
+                apiClient
+                    .get('/Graficas/GraficaTotalDirector')
+                    .then(response => {
+                        this.cargado = true;
+                        this.dataApi = response.data;
+                        console.log(this.dataApi);
+                    })
+                    .catch(error => {
+                        this.cargado = false;
+                        console.log(error);
+                    });
+            }
+        });
+
+    </script>
+}

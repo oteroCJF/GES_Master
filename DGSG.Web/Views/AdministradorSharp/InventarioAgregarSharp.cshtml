@@ -1,0 +1,307 @@
+﻿@model DGSG.Infraestructure.ModelEF.Sharp.InventarioAgregarSharp
+
+@{
+    ViewData["Title"] = "Sharp - Agregar inventario";
+    Layout = "~/Views/Shared/_Layout_AdministradorSharp.cshtml";
+}
+
+<h2><i class="fas fa-plus"></i> Agregar inventario</h2>
+<hr />
+<div id="app">
+    <form asp-action="InventarioAgregarSharp"
+          asp-controller="AdministradorSharp"
+          v-on:submit.prevent>
+        <div class="form-row">
+            <div class="col">
+                <div class="form-group">
+                    <label asp-for="fcMcanufacturer" class="control-label"></label>
+
+                    <select asp-for="fcMcanufacturer"
+                            asp-items="Model.listMarcas"
+                            v-on:change="getModelos($event)"
+                            v-model="sharp.fcMcanufacturer"
+                            class="form-control">
+                        <option value="" disabled selected>Seleccionar</option>
+                    </select>
+
+                    <span asp-validation-for="fcMcanufacturer" class="text-danger"></span>
+                </div>
+            </div>
+            <div class="col">
+                <div class="form-group">
+                    <label asp-for="fcModeloImpresora" class="control-label"></label>
+                    @*<input asp-for="fcModeloImpresora" class="form-control" />*@
+
+                    <select asp-for="fcModeloImpresora"
+                            class="form-control"
+                            v-model="sharp.fcModeloImpresora">
+                        <option value="" disabled selected>Seleccionar</option>
+                        <option v-for="m in listaModelos"
+                                :value="m.value"
+                                :id="m.value">
+                            {{m.text}}
+                        </option>
+                    </select>
+
+                    <span asp-validation-for="fcModeloImpresora" class="text-danger"></span>
+                </div>
+            </div>
+            <div class="col">
+                <div class="form-group">
+                    <label asp-for="fcSerieImpresora" class="control-label"></label>
+                    <input asp-for="fcSerieImpresora"
+                           class="form-control"
+                           v-model="sharp.fcSerieImpresora"
+                           autocomplete="off" />
+                    <span asp-validation-for="fcSerieImpresora" class="text-danger"></span>
+                </div>
+            </div>
+        </div>
+        <div class="form-row">
+            <div class="col">
+                <div class="form-group">
+                    <label asp-for="fcIDInmueble" class="control-label"></label>
+                    <input asp-for="fcIDInmueble"
+                           type="text"
+                           autocomplete="off"
+                           class="form-control"
+                           v-model="sharp.fcIDInmueble"
+                           v-on:keyup.enter="getInmueble($event)" />
+                    <span asp-validation-for="fcIDInmueble" class="text-danger"></span>
+                </div>
+            </div>
+            <div class="col">
+                <div class="form-group">
+                    <label asp-for="fcEstado" class="control-label"></label>
+                    <input asp-for="fcEstado"
+                           class="form-control"
+                           v-model="inmueble.estado"
+                           disabled />
+                    <span asp-validation-for="fcEstado" class="text-danger"></span>
+                </div>
+            </div>
+            <div class="col">
+                <div class="form-group">
+                    <label asp-for="fcCiudad" class="control-label"></label>
+                    @*<input asp-for="fcCiudad" class="form-control" />*@
+
+                    <select asp-for="fcCiudad"
+                            v-model="sharp.fcCiudad"
+                            class="form-control">
+                        <option value="" disabled selected>Seleccionar</option>
+                        <option v-for="m in inmueble.listaCiudades"
+                                :value="m.text"
+                                :id="m.value">
+                            {{m.text}}
+                        </option>
+                    </select>
+                    <span asp-validation-for="fcCiudad" class="text-danger"></span>
+                </div>
+            </div>
+        </div>
+        <div class="form-row">
+            <div class="col">
+                <div class="form-group">
+                    <label asp-for="fcDomicilio" class="control-label"></label>
+                    <textarea asp-for="fcDomicilio"
+                              class="form-control"
+                              disabled
+                              v-model="inmueble.fcDomicilio"
+                              rows="2"></textarea>
+                    @*<input asp-for="fcDomicilio" v-model="inmueble.fcDomicilio" class="form-control" />*@
+                    <span asp-validation-for="fcDomicilio" class="text-danger"></span>
+                </div>
+            </div>
+            <div class="col">
+                <div class="form-group">
+                    <label asp-for="fcInmueble" class="control-label"></label>
+                    <input asp-for="fcInmueble"
+                           v-model="inmueble.fcEdificio"
+                           disabled
+                           class="form-control" />
+                    <span asp-validation-for="fcInmueble" class="text-danger"></span>
+                </div>
+            </div>
+            <div class="col">
+                <div class="form-group">
+                    <label asp-for="fcOrgano" class="control-label"></label>
+                    <input asp-for="fcOrgano"
+                           class="form-control"
+                           v-model="sharp.fcOrgano" />
+                    <span asp-validation-for="fcOrgano" class="text-danger"></span>
+                </div>
+            </div>
+        </div>
+
+        <div class="form-row">
+            <div class="col-4">
+                <div class="form-group">
+                    <label asp-for="fcReporte" class="control-label"></label>
+                    <input asp-for="fcReporte"
+                           class="form-control"
+                           v-model="sharp.fcReporte" />
+                    <span asp-validation-for="fcReporte" class="text-danger"></span>
+                </div>
+            </div>
+        </div>
+        
+        <div class="form-row">
+            <div class="col">
+                <div class="form-group">
+                    @*<input type="submit" value="Agregar" class="btn btn-primary" />*@
+                    <button type="button"
+                            :disabled="buscando"
+                            v-on:click="agregarSharp()"
+                            class="btn btn-primary">
+                        <i class="fas fa-save"></i> Guardar
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <div class="row">
+            <div class="col">
+                <div>
+                    <table v-if="error" class="table table-sm table-hover table-striped">
+                        <thead>
+                            <tr>
+                                <th>Error</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr v-for="item in error">
+                                <td class="table-danger">
+                                    <i class="fas fa-exclamation-triangle"></i> {{item}}
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </form>
+</div>
+
+@section Scripts {
+    <script type="text/javascript">
+        Vue.use(Toasted, {
+            iconPack: 'fontawesome',
+            position: 'bottom-right',
+            duration: 3000
+        });
+
+        var app = new Vue({
+            el: '#app',
+            data() {
+                return {
+                    info: [],
+                    buscando: false,
+                    listaModelos: [],
+                    inmueble: {},
+                    mensaje: '',
+                    error: null,
+                    sharp: {
+                        fcMcanufacturer: '',
+                        fcModeloImpresora: '',
+                        fcSerieImpresora: '',
+                        fcIDInmueble: '',
+                        fcEstado: '',
+                        fcCiudad: null,
+                        fcDomicilio: '',
+                        fcInmueble: '',
+                        fcOrgano: '',
+                        fcReporte: ''
+                    }
+                }
+            },
+            computed: {
+            },
+            mounted() {
+            },
+            methods: {
+                getModelos(event) {
+                    //console.log(event.target.value);
+                    apiClient.get(`/ImpresorasSharp/getModelo`, {
+                        params: { id: event.target.value }
+                    })
+                        .then(response => {
+                            this.listaModelos = response.data
+                        }).catch(error => {
+                            this.mensaje = error.response.data;
+                        });
+                },
+                getInmueble(idt) {
+                    //console.log(idt.target.value);
+                    var self = this;
+                    apiClient.get(`/ImpresorasSharp/infoInmuebleSharpID`, {
+                        params: { id: idt.target.value }
+                    })
+                        .then(response => {
+                            //console.log(response);
+                            if (!response.data)
+                                this.mensajeToast(2, 'no encontrado', self);
+                            this.inmueble = response.data;
+
+                            this.sharp.fcDomicilio = this.inmueble.fcDomicilio;
+                            this.sharp.fcEstado = this.inmueble.estado;
+                            this.sharp.fcInmueble = this.inmueble.fcEdificio;
+
+                        }).catch(error => {
+                            this.mensaje = error.response.data;
+                            this.mensajeToast(2, error.response.data, self);
+                        });
+                },
+                agregarSharp() {
+                    //console.log('agregarResguardo');
+                    this.buscando = true;
+                    this.error = null;
+                    var self = this;
+                    apiClient
+                        .post('/ImpresorasSharp/InventarioAgregarSharp', this.sharp)
+                        .then(response => {
+                            this.mensajeToast(1, 'OK: ' + response.data, self);
+
+                            this.sharp.fcMcanufacturer = '';
+                            this.sharp.fcModeloImpresora = '';
+                            this.sharp.fcSerieImpresora = '';
+                            this.sharp.fcIDInmueble = '';
+                            this.sharp.fcEstado = '';
+                            this.sharp.fcCiudad = null;
+                            this.sharp.fcDomicilio = '';
+                            this.sharp.fcInmueble = '';
+                            this.sharp.fcOrgano = '';
+                            this.sharp.fcReporte = '';
+                            this.inmueble = {};
+                            
+                            this.buscando = false;
+                        })
+                        .catch(error => {
+                            console.log(error.response.data);
+                            if (error.response) {
+                                this.error = error.response.data;
+                                this.mensajeToast(2, error.response.data, self);
+                            }
+                            else
+                                this.mensajeToast(2, error, self);
+
+                            this.buscando = false;
+                        });
+                },
+                mensajeToast(tipo, mensaje, t) {
+                    if (tipo == 1)
+                        t.$toasted.success(mensaje, {
+                            icon: {
+                                name: 'check'
+                            }
+                        });
+                    else
+                        t.$toasted.error(mensaje, {
+                            icon: {
+                                name: 'times'
+                            }
+                        });
+                }
+            }
+        });
+    </script>
+}

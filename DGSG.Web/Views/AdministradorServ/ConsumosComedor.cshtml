@@ -1,0 +1,313 @@
+﻿@{
+    ViewData["Title"] = "ConsumosComedor";
+    Layout = "~/Views/Shared/_Layout_AdministradorServ.cshtml";
+}
+
+<div id="app">
+    <h2><i class="fas fa-utensils"></i> Consumos comedor</h2>
+    <div class="container-fluid">
+        <div class="row text-center" v-if="!cargado">
+            <div class="col-12">
+                <i class="fas fa-spinner fa-spin fa-6x"></i>
+            </div>
+        </div>
+        <div class="row" v-if="cargado">
+            <div class="col-2">
+                <select class="form-control"
+                        v-model="sOpciones.selectAdministracion"
+                        v-on:change="onChange($event)"
+                        id="sAdministracion">
+                    <option disabled value="null" id="5000">Seleccionar administración</option>
+                    <option v-for="x in dataApi.listAdministracion" :value="x.name" :id="x.id">
+                        {{x.name}}
+                    </option>
+                </select>
+            </div>
+            <div class="col-2">
+                <select class="form-control"
+                        v-model="sOpciones.selectComedor"
+                        id="sAdministracion">
+                    <option disabled value="null" id="5001">Seleccionar comedor</option>
+                    <option v-for="x in dataApiComedores" :value="x.name" :id="x.id">
+                        {{x.name}}
+                    </option>
+                </select>
+            </div>
+            <div class="col-2">
+                <select class="form-control"
+                        v-model="sOpciones.selectServicio"
+                        id="sAdministracion">
+                    <option disabled value="null" id="5002">Seleccionar servicio</option>
+                    <option v-for="x in dataApi.listServicio" :value="x.name" :id="x.id">
+                        {{x.name}}
+                    </option>
+                </select>
+            </div>
+            <div class="col-2">
+                <select class="form-control"
+                        v-model="sOpciones.selectAnio"
+                        id="sAdministracion">
+                    <option disabled value="null" id="5003">Seleccionar año</option>
+                    <option value="2020" id="2020">2020</option>
+                </select>
+            </div>
+            <div class="col-2">
+                <select class="form-control"
+                        v-model="sOpciones.selectMes"
+                        id="sAdministracion">
+                    <option disabled value="null" id="5004">Seleccionar mes</option>
+                    <option id="1" value="Enero">Enero</option>
+                    <option id="2" value="Febrero">Febrero</option>
+                    <option id="3" value="Marzo">Marzo</option>
+                </select>
+            </div>
+            <div class="col-2">
+                <button class="btn btn-primary" v-on:click="clicOpciones()">
+                    <i class="fas fa-search"></i>
+                </button>
+                <button class="btn btn-secondary" v-on:click="limpiarCombos()">
+                    <i class="fas fa-eraser"></i>
+                </button>
+            </div>
+        </div>
+
+
+        <div class="row mt-3" v-if="cargado && dataApiOpc.chartBarComedores">
+            <div class="col-12">
+                <div class="card-group">
+                    <div class="card">
+                        <div class="card-body">
+                            <table class="table table-sm table-hover">
+                                <thead>
+                                    <tr>
+                                        <th>Servicio</th>
+                                        <th>Consumo</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr v-for="x in dataApiOpc.tablaPieServicios">
+                                        <td>{{x.opcion}}</td>
+                                        <td>{{Number(x.total).toLocaleString()}}</td>
+
+
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                    <div class="card text-center">
+                        <div class="card-body">
+                            <pie-chart v-if="cargado"
+                                       :styles="myStylesPie"
+                                       :chartdata="dataApiOpc.chartPieServicios"
+                                       :options="optionsO"></pie-chart>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+   
+        <div class="row mt-3" v-if="cargado && dataApiOpc.chartBarComedores">
+            <div class="col-12">
+                <h2>Por servicio</h2>
+                <bar-chart :chartdata="dataApiOpc.chartBarComedores"
+                           :options="optionsB"
+                           :styles="myStylesBar"></bar-chart>
+            </div>
+        </div>
+        <div class="row mt-3" v-if="cargado && dataApiOpc.chartBarComedores">
+            <div class="col-12">
+                <h2>Por comedor</h2>
+                <bar-chart :chartdata="dataApiOpc.chartBarC"
+                           :options="optionsB"
+                           :styles="myStylesBar"></bar-chart>
+            </div>
+        </div>
+
+        @*<div class="row">
+            <div class="col-12">
+                {{dataApi}}
+                <br />
+                {{dataApiComedores}}
+            </div>
+        </div>*@
+        @*<div class="row">
+            <div class="col">
+                {{dataApiOpc}}
+            </div>
+        </div>*@
+    </div>
+</div>
+
+@section Scripts  {
+    <script type="text/javascript">
+        Vue.component('pie-chart', {
+            props: ['chartdata', 'options'],
+            extends: VueChartJs.Pie,
+            mounted() {
+                this.renderChart(this.chartdata, this.options)
+            }
+        });
+
+        Vue.component('bar-chart', {
+            props: ['chartdata', 'options'],
+            extends: VueChartJs.Bar,
+            mounted() {
+                this.renderChart(this.chartdata, this.options)
+            }
+        });
+
+        Vue.component('line-chart', {
+            props: ['chartdata', 'options'],
+            extends: VueChartJs.Line,
+            mounted() {
+                this.renderChart(this.chartdata, this.options)
+            }
+        });
+
+        var vm = new Vue({
+            el: '#app',
+            data: {
+                dataApi: Object,
+                dataApiComedores: Object,
+                cargado: false,
+                dataApiOpc: Object,
+                sOpciones: {
+                    selectAdministracion: null,
+                    selectComedor: null,
+                    selectServicio: null,
+                    selectAnio: null,
+                    selectMes: null
+                },
+                optionsO: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: { colorschemes: { scheme: 'office.Celestial6' } }
+                },
+                optionsLine: {
+                    responsive: true, maintainAspectRatio: false,
+                    plugins: { colorschemes: { scheme: 'tableau.Tableau10' } },
+                    scales: {
+                        yAxes: [{
+                            ticks: {
+                                beginAtZero: false
+                            }
+                        }]
+                    },
+                    legend: {
+                        display: false
+                    }
+                },
+                optionsB: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: { colorschemes: { scheme: 'tableau.Tableau10' } },
+                    scales: {
+                        xAxes: [{
+                            stacked: false
+                        }],
+                        yAxes: [{
+                            stacked: false
+                        }]
+                    }
+                }
+            },
+            mounted() {
+                this.getInfo();
+            },
+            computed: {
+                axiosParams() {
+                    const paramsGet = new URLSearchParams();
+                    paramsGet.append('administracion', this.sOpciones.selectAdministracion);
+                    paramsGet.append('comedor', this.sOpciones.selectComedor);
+                    paramsGet.append('servicio', this.sOpciones.selectServicio);
+                    paramsGet.append('anio', this.sOpciones.selectAnio);
+                    paramsGet.append('mes', this.sOpciones.selectMes);
+                    return paramsGet;
+                },
+                myStylesBar() {
+                    return {
+                        height: `500px`,
+                        position: 'relative'
+                    }
+                },
+                myStylesPie() {
+                    return {
+                        height: `200px`,
+                        position: 'relative'
+                    }
+                },
+                myStylesLine() {
+                    return {
+                        height: `200px`,
+                        position: 'relative'
+                    }
+                },
+                chartData: function () {
+                    return this.dataApiOpc;
+                }
+            },
+            methods: {
+                onChange(event) {
+                    console.log(event.target.value);
+                    this.sOpciones.selectComedor = null;
+                    this.dataApiOpc = Object;
+                    this.getComedores(event.target.value);
+                },
+                limpiarCombos() {
+                    this.sOpciones.selectAdministracion = null;
+                    this.sOpciones.selectComedor = null;
+                    this.sOpciones.selectServicio = null;
+                    this.sOpciones.selectAnio = null;
+                    this.sOpciones.selectMes = null;
+                },
+                getInfo() {
+                    this.cargado = false;
+                    apiClient
+                        .get('/AdministradorServ/GetComedorCombos', { params: {} })
+                        .then(response => {
+                            this.dataApi = response.data;
+                            console.log(this.dataApi);
+                            this.cargado = true;
+                        })
+                        .catch(error => {
+                            this.cargado = false;
+                            console.log('error---' + error);
+                        });
+                },
+                getComedores(admin) {
+                    this.cargado = false;
+                    apiClient
+                        .get('/AdministradorServ/GetComedorAdmin', { params: { administracion: admin } })
+                        .then(response => {
+                            this.dataApiComedores = response.data;
+                            //console.log(this.dataApi);
+                            this.cargado = true;
+                        })
+                        .catch(error => {
+                            this.cargado = false;
+                            console.log('error---' + error);
+                        });
+                },
+                clicOpciones() {
+
+                    this.cargado = false;
+                    apiClient
+                        .get('/AdministradorServ/GetConsumosComedor', {
+                            params: this.axiosParams
+                        })
+                        .then(response => {
+                            this.dataApiOpc = response.data;
+                            console.log(this.dataApiOpc);
+                            this.cargado = true;
+                        })
+                        .catch(error => {
+                            this.cargado = false;
+                            console.log('error---' + error);
+                        });
+
+                }
+            }
+        });
+    </script>
+}

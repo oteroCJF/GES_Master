@@ -1,0 +1,222 @@
+﻿@using System.Security.Claims;
+
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>DGSG</title>
+    <link rel="icon"
+          type="image/png"
+          href="~/favicon.ico">
+    @*@
+        <environment include="Development">
+            <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.css" />
+        </environment>
+        <environment exclude="Development">
+            <link rel="stylesheet" href="https://stackpath.bootstrapcdn.com/bootstrap/4.3.1/css/bootstrap.min.css"
+                  asp-fallback-href="~/lib/bootstrap/dist/css/bootstrap.min.css"
+                  asp-fallback-test-class="sr-only" asp-fallback-test-property="position" asp-fallback-test-value="absolute"
+                  crossorigin="anonymous"
+                  integrity="sha384-ggOyR0iXCbMQv3Xipma34MD+dH/1fQ784/j6cY/iJTQUOhcWr7x9JvoRxT2MZw1T" />
+        </environment>*@
+    <link rel="stylesheet" href="~/css/site.min.css" asp-append-version="true" />
+</head>
+<body>
+    <header>
+        <nav class="navbar navbar-expand-sm navbar-toggleable-sm navbar-light bg-white border-bottom box-shadow mb-3">
+            <div class="container">
+                <a class="navbar-brand" asp-area="" asp-controller="Home" asp-action="Index">
+                    <img src="~/img/logo.png" style="width: 220px;" alt="" />
+                </a>
+                <button class="navbar-toggler" type="button" data-toggle="collapse" data-target=".navbar-collapse" aria-controls="navbarSupportedContent"
+                        aria-expanded="false" aria-label="Toggle navigation">
+                    <span class="navbar-toggler-icon"></span>
+                </button>
+                <div class="navbar-collapse collapse d-sm-inline-flex flex-sm-row-reverse">
+                    <p class="nav navbar-text navbar-right"><i class="fas fa-user"></i> @User.Identity.Name</p>
+                    <ul class="navbar-nav flex-grow-1">
+                        @*
+        <li class="nav-item">
+            <a class="nav-link text-dark" asp-area="" asp-controller="Home" asp-action="Index">Home</a>
+        </li>
+        <li class="nav-item">
+            <a class="nav-link text-dark" asp-area="" asp-controller="Home" asp-action="Privacy">Privacy</a>
+        </li>*@
+                        @*
+        <li class="nav-item">
+            <a class="nav-link text-dark" asp-area="" asp-controller="Resguardo" asp-action="Index">Resguardo telefonia</a>
+        </li>*@
+
+                        <li class="nav-item dropdown">
+                            <a class="nav-link dropdown-toggle" href="#" id="navbarDropdownMenuLink"
+                               role="button" data-toggle="dropdown"
+                               aria-haspopup="true"
+                               aria-expanded="false">
+                                Constatación
+                            </a>
+                            <div class="dropdown-menu" aria-labelledby="navbarDropdownMenuLink">
+                                <a class="dropdown-item" asp-area="" asp-controller="Resguardo" asp-action="Index">
+                                    <i class="fas fa-mobile-alt"></i>
+                                    Telefonía celular
+                                </a>
+                                <a class="dropdown-item" asp-area="" asp-controller="Resguardo" asp-action="TelefoniaConvencional">
+                                    <i class="fas fa-phone-volume"></i>
+                                    Telefonía convencional
+                                </a>
+                                @*<a class="dropdown-item" href="#">Another action</a>
+                <a class="dropdown-item" href="#">Something else here</a>*@
+                            </div>
+                        </li>
+
+                        <li class="nav-item dropdown">
+                            <a class="nav-link dropdown-toggle" href="#" id="navbarDropdownMenuLinkImp"
+                               role="button" data-toggle="dropdown"
+                               aria-haspopup="true"
+                               aria-expanded="false">
+                                Impresoras Konica
+                            </a>
+                            <div class="dropdown-menu" aria-labelledby="navbarDropdownMenuLinkImp">
+                                <a class="dropdown-item" asp-area="" asp-controller="ImpresorasKonika" asp-action="Retiro">
+                                    <i class="fas fa-print"></i>
+                                    Retiro de equipos Konica
+                                </a>
+
+                                <a class="dropdown-item" asp-area=""
+                                   asp-controller="ImpresorasKonika"
+                                   asp-action="TableroRetiro">
+                                    <i class="fas fa-chart-bar"></i>
+                                    Tablero de retiro nacional
+                                </a>
+
+                                <a class="dropdown-item" asp-area=""
+                                   asp-controller="ImpresorasKonika"
+                                   asp-action="TableroRetiroCDMX">
+                                    <i class="fas fa-chart-bar"></i>
+                                    Tablero de retiro CDMX
+                                </a>
+
+                                <a class="dropdown-item" asp-area=""
+                                   asp-controller="ImpresorasKonika"
+                                   asp-action="Cierre">
+                                    <i class="fas fa-door-closed"></i>
+                                    Cierre
+                                </a>
+
+                                @*<a class="dropdown-item" asp-area=""
+                   asp-controller="ImpresorasKonika"
+                   asp-action="SalidaInmueble">
+                    Salida de equipos del edificio
+                </a>*@
+
+                                @*<a class="dropdown-item" href="#">Another action</a>
+                <a class="dropdown-item" href="#">Something else here</a>*@
+                            </div>
+                        </li>
+
+                        <li class="nav-item dropdown">
+                            <a class="nav-link dropdown-toggle" href="#" id="navbarDropdownMenuLinkImp"
+                               role="button" data-toggle="dropdown"
+                               aria-haspopup="true"
+                               aria-expanded="false">
+                                Impresoras Sharp
+                            </a>
+                            <div class="dropdown-menu" aria-labelledby="navbarDropdownMenuLinkImp">
+                                <a class="dropdown-item" asp-area="" asp-controller="Sharp" asp-action="Busqueda">
+                                    <i class="fas fa-print"></i>
+                                    Busqueda de equipos
+                                </a>
+
+                                <a class="dropdown-item" asp-area=""
+                                   asp-controller="Sharp" ñ
+                                   asp-action="TableroSharp">
+                                    <i class="fas fa-chart-bar"></i>
+                                    Tablero Sharp
+                                </a>
+
+                            </div>
+                        </li>
+
+
+                        @if (Utilerias.GetSpecificClaim((ClaimsIdentity)User.Identity, "p3") == "Director")
+                        {
+                            @*<li class="@Html.IsSelected(actions: "Index", controllers: "Director")">
+                <a class="nav-link" asp-area="" asp-controller="Director" asp-action="Index">Director</a>
+            </li>*@
+
+                            <li class="nav-item dropdown">
+                                <a class="nav-link dropdown-toggle" href="#" id="navbarDropdown" role="button" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
+                                    Director
+                                </a>
+                                <div class="dropdown-menu" aria-labelledby="navbarDropdown">
+                                    <a class="dropdown-item" asp-controller="Director" asp-action="Index"><i class="fas fa-chart-line"></i> Tablero telefonía celular</a>
+                                    <a class="dropdown-item" asp-controller="Director" asp-action="Inventario"><i class="fas fa-table"></i> Inventario telefonía</a>
+                                    <a class="dropdown-item" asp-controller="Director" asp-action="Facturas"><i class="fas fa-check"></i> Tablero Validación Facturas</a>
+                                </div>
+                            </li>
+                        }
+                        @if (Utilerias.GetSpecificClaim((ClaimsIdentity)User.Identity, "p2") == "Administrador")
+                        {
+                            <li class="@Html.IsSelected(actions: "Index", controllers: "Administrador")">
+                                <a class="nav-link" asp-area="" asp-controller="Administrador" asp-action="Index">Administrador</a>
+                            </li>
+                        }
+
+                        @if (Utilerias.GetSpecificClaim((ClaimsIdentity)User.Identity, "p4") == "AdministradorServ")
+                        {
+                            <li class="@Html.IsSelected(actions: "Index", controllers: "AdministradorServ")">
+                                <a class="nav-link" asp-area="" asp-controller="AdministradorServ" asp-action="Index">Dirección General</a>
+                            </li>
+                        }
+
+                        @if (Utilerias.GetSpecificClaim((ClaimsIdentity)User.Identity, "p5") == "AdministradorSharp")
+                        {
+                            <li class="@Html.IsSelected(actions: "Index", controllers: "AdministradorSharp")">
+                                <a class="nav-link" asp-area="" asp-controller="AdministradorSharp" asp-action="Index">Admin Sharp</a>
+                            </li>
+                        }
+
+                    </ul>
+                </div>
+            </div>
+        </nav>
+    </header>
+
+    <div class="container">
+        @*<partial name="_CookieConsentPartial" />*@
+        @RenderBody()
+    </div>
+
+    <footer class="footer">
+        <div class="container">
+            <span class="text-muted">
+                <i class="fas fa-copyright"></i> @DateTime.Now.Year - DGSG
+            </span>
+        </div>
+    </footer>
+
+    @*<environment include="Development">
+            <script src="~/lib/jquery/dist/jquery.js"></script>
+            <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.js"></script>
+        </environment>
+        <environment exclude="Development">
+            <script src="https://cdnjs.cloudflare.com/ajax/libs/jquery/3.3.1/jquery.min.js"
+                    asp-fallback-src="~/lib/jquery/dist/jquery.min.js"
+                    asp-fallback-test="window.jQuery"
+                    crossorigin="anonymous"
+                    integrity="sha256-FgpCb/KJQlLNfOu91ta32o/NMZxltwRo8QtmkMRdAu8=">
+            </script>
+            <script src="https://stackpath.bootstrapcdn.com/bootstrap/4.3.1/js/bootstrap.bundle.min.js"
+                    asp-fallback-src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"
+                    asp-fallback-test="window.jQuery && window.jQuery.fn && window.jQuery.fn.modal"
+                    crossorigin="anonymous"
+                    integrity="sha384-xrRywqdh3PHs8keKZN+8zzc5TX0GRTLCcmivcbNJWm2rs5C8PRhcEn3czEjhAO9o">
+            </script>
+        </environment>*@
+
+    <script src="~/js/sitePlugins.min.js" asp-append-version="true"></script>
+    <script src="~/js/site.min.js" asp-append-version="true"></script>
+
+    @RenderSection("Scripts", required: false)
+</body>
+</html>

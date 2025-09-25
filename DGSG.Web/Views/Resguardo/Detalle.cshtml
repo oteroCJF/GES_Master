@@ -1,0 +1,393 @@
+﻿@model DGSG.Core.ViewModel.ResguardoTelefonia.Resguardo
+
+@{
+    ViewData["Title"] = "Detalle";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+<h1><i class="fas fa-file-alt"></i> Resguardo #@Model.Id</h1>
+
+<div>
+    <hr />
+    <dl class="row">
+        <dt class="col-sm-2">
+            @Html.Label("1", "Numero de expediente")
+        </dt>
+        <dd class="col-sm-10">
+            @Html.DisplayFor(model => model.NumeroExpediente)
+        </dd>
+        <dt class="col-sm-2">
+            @Html.Label("1", "Nombre completo")
+        </dt>
+        <dd class="col-sm-10">
+            @Html.DisplayFor(model => model.NombreCompleto)
+        </dd>
+        <dt class="col-sm-2">
+            @Html.DisplayNameFor(model => model.Puesto)
+        </dt>
+        <dd class="col-sm-10">
+            @Html.DisplayFor(model => model.Puesto)
+        </dd>
+        <dt class="col-sm-2">
+            @Html.DisplayNameFor(model => model.Perfil)
+        </dt>
+        <dd class="col-sm-10">
+            @Html.DisplayFor(model => model.Perfil)
+        </dd>
+        <dt class="col-sm-2">
+            @Html.Label("1", "Clave de inmueble")
+        </dt>
+        <dd class="col-sm-10">
+            @Html.DisplayFor(model => model.Clave)
+        </dd>
+        <dt class="col-sm-2">
+            @Html.Label("1", "Nombre de inmueble")
+        </dt>
+        <dd class="col-sm-10">
+            @Html.DisplayFor(model => model.NombreInmueble)
+        </dd>
+        <dt class="col-sm-2">
+            @Html.Label("1", "Dirección")
+        </dt>
+        <dd class="col-sm-10">
+            @Html.DisplayFor(model => model.DireccionInmueble)
+        </dd>
+        <dt class="col-sm-2">
+            @Html.Label("1", "Adscripción")
+        </dt>
+        <dd class="col-sm-10">
+            @Html.DisplayFor(model => model.Adscripcion)
+        </dd>
+        <dt class="col-sm-2">
+            @Html.DisplayNameFor(model => model.IMEI)
+        </dt>
+        <dd class="col-sm-10">
+            @Html.DisplayFor(model => model.IMEI)
+        </dd>
+        <dt class="col-sm-2">
+            @Html.DisplayNameFor(model => model.SIM)
+        </dt>
+        <dd class="col-sm-10">
+            @Html.DisplayFor(model => model.SIM)
+        </dd>
+        <dt class="col-sm-2">
+            @Html.Label("1", "Numero de línea")
+        </dt>
+        <dd class="col-sm-10">
+            @Html.DisplayFor(model => model.NumeroDeLinea)
+        </dd>
+        @*
+            <dt class="col-sm-2">
+                @Html.DisplayNameFor(model => model.Implementacion)
+            </dt>
+            <dd class="col-sm-10">
+                @Html.DisplayFor(model => model.Implementacion)
+            </dd>
+            <dt class="col-sm-2">
+                @Html.DisplayNameFor(model => model.FechaResguardo)
+            </dt>
+            <dd class="col-sm-10">
+                @Html.DisplayFor(model => model.FechaResguardo)
+            </dd>
+            <dt class="col-sm-2">
+                @Html.DisplayNameFor(model => model.FechaBaja)
+            </dt>
+            <dd class="col-sm-10">
+                @Html.DisplayFor(model => model.FechaBaja)
+            </dd>*@
+    </dl>
+
+    <table class="table table-hover table-sm">
+        <thead class="thead-dark">
+            <tr>
+                <th>Accesorio</th>
+                <th>Marca</th>
+                <th>Modelo</th>
+                <th>IMEI</th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var element in @Model.Accesorios)
+            {
+                <tr>
+                    <td>@Html.DisplayFor(m => element.TipoNombre)</td>
+                    <td>@Html.DisplayFor(m => element.Marca)</td>
+                    <td>@Html.DisplayFor(m => element.Modelo)</td>
+                    <td>@Html.DisplayFor(m => element.IMEI)</td>
+                </tr>
+            }
+        </tbody>
+    </table>
+</div>
+<hr />
+<div id="app">
+    <form method="POST" enctype="multipart/form-data">
+        @if (Model.FechaResguardo == null)
+        {
+            <h3><i class="fas fa-clipboard-check"></i> Condiciones</h3>
+            <div class="row mt-3">
+                <div class="col">
+                    <div class="form-check">
+                        <input type="checkbox"
+                               class="form-check-input"
+                               id="checkbox1"
+                               v-model="generales">
+                        <label class="form-check-label" for="checkbox1">
+                            Acepto las condiciones
+                        </label>
+                    </div>
+
+                    <div class="form-check">
+                        <input class="form-check-input"                               
+                               type="checkbox"
+                               id="checkbox2"
+                               asp-for="@Model.MDM">
+                        <label class="form-check-label" for="checkbox2">
+                            Acepto MDM
+                        </label>
+                    </div>
+
+                    @*<div class="form-check">
+                            <input class="form-check-input"
+                                   id="checkbox3"
+                                   asp-for="@Model.CambioSIM">
+                            <label class="form-check-label" for="checkbox3">
+                                Acepta SIM nueva (esto implica la activación del número asignado en la nueva SIM)
+                            </label>
+                        </div>*@
+                </div>
+            </div>
+        }
+        @if (@Model.FechaResguardo == null)
+        {
+            <div class="row mt-3">
+                <div class="col">
+                    <input type="submit" value="Generar resguardo"
+                           class="btn btn-primary"
+                           asp-controller="Resguardo"
+                           asp-action="GenerarResguardo"
+                           asp-route-id="@Model.Id"
+                           asp-route-mdm="@Model.MDM"
+                           asp-route-cambiomdm="false" :disabled=!generales />
+                    @*<input type="button" value="Vista previa resguardo" class="btn btn-info" />*@
+                    <a class="btn btn-info" href="/GES/Resguardo/Generarpdf/@Model.Id/2" target="_blank">
+                        <i class="fas fa-eye"></i> Vista previa resguardo
+                    </a>
+                </div>
+                <br /><br /><br /><br /><br />
+            </div>
+        }
+    </form>
+    @*resguardo alta*@
+    @if (@Model.FechaResguardo != null && @Model.Archivo == null)
+    {
+        <div class="card border-success">
+            <div class="card-header text-success"><i class="fas fa-caret-up text-success"></i> Resguardo</div>
+            <div class="card-body">
+                <div v-if="!archivoOk">
+                    <div class="form-group">
+                        <a class="btn btn-primary"
+                           href="/GES/Resguardo/Generarpdf/@Model.Id/1"
+                           target="_blank"><i class="fas fa-file-download"></i> Descargar resguardo</a>
+                    </div>
+                    <form enctype="multipart/form-data">
+                        <div class="form-group">
+
+                            <label for="archivoPdf1">Subir archivo PDF</label>
+                            <input type="file" name="file"
+                                   class="form-control-file"
+                                   v-on:change="fileChange($event.target.files)">
+
+                            <div class="alert alert-info mt-2" role="alert">
+                                <i class="fas fa-info-circle"></i> Escanear con calidad 600x600ppp
+                            </div>
+                        </div>
+                        <div class="form-group">
+                            <button class="btn btn-primary"
+                                    type="button"
+                                    @@click="upload(@Model.Id)"
+                                    :disabled="cargandoArchivo">
+                                <span v-if="cargandoArchivo" class="spinner-grow spinner-grow-sm" role="status" aria-hidden="true"></span>
+                                <span v-if="cargandoArchivo" class="sr-only">Cargando...</span>
+                                <span v-if="!cargandoArchivo"><i class="fas fa-file-upload"></i> Subir archivo</span>
+                            </button>
+                            @*<input type="button"
+                                value="Subir archivo"
+                                class="btn btn-primary"
+                                @@click="upload(@Model.Id)">*@
+                        </div>
+                    </form>
+                    <div class="alert alert-danger" role="alert" v-if="mensaje">
+                        {{mensaje}}
+                    </div>
+                </div>
+                <div v-if="archivoOk">
+                    <div class="form-group">
+                        <a class="btn btn-primary"
+                           v-bind:href="'/GES/Resguardo/Archivo/'+ guid"
+                           target="_blank">Descargar resguardo escaneado</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <br />
+        <br /><br />
+    }
+    @if (@Model.FechaResguardo != null && @Model.Archivo != null)
+    {
+        <div class="card border-success mb-4">
+            <div class="card-header text-success">
+                <i class="fas fa-caret-up text-success"></i>
+                Resguardo
+            </div>
+            <div class="card-body">
+                <div class="form-group">
+                    <a class="btn btn-primary"
+                       href="/GES/Resguardo/Archivo/@Model.Archivo"
+                       target="_blank"><i class="fas fa-file-download"></i> Descargar resguardo escaneado</a>
+                </div>
+            </div>
+        </div>
+        <br /><br />
+    }
+    @*resguardo baja*@
+    @if (Model.FechaBaja != null && Model.ArchivoBaja == null)
+    {
+        <div class="card border-danger mb-3">
+            <div class="card-header text-danger"><i class="fas fa-caret-down text-danger"></i> Baja</div>
+            <div class="card-body">
+                <div v-if="!archivoBajaOk">
+                    <div class="form-group">
+                        <a class="btn btn-primary"
+                           href="/GES/Resguardo/GenerarpdfBaja/@Model.Id"
+                           target="_blank"><i class="fas fa-file-download"></i> Descargar resguardo de baja</a>
+                    </div>
+                    <form enctype="multipart/form-data">
+                        <div class="form-group">
+                            <label for="archivoPdf1">Subir archivo baja PDF</label>
+                            <input type="file"
+                                   name="file"
+                                   class="form-control-file"
+                                   v-on:change="fileChangeBaja($event.target.files)">
+                            <div class="alert alert-info mt-2" role="alert">
+                                <i class="fas fa-info-circle"></i> Escanear con calidad 600x600ppp
+                            </div>
+                        </div>
+                        <div class="form-group">
+                            <button class="btn btn-primary"
+                                    type="button"
+                                    @@click="uploadBaja(@Model.Id)"
+                                    :disabled="cargandoArchivoBaja">
+                                <span v-if="cargandoArchivoBaja" class="spinner-grow spinner-grow-sm" role="status" aria-hidden="true"></span>
+                                <span v-if="cargandoArchivoBaja" class="sr-only">Cargando...</span>
+                                <span v-if="!cargandoArchivoBaja"><i class="fas fa-file-upload"></i> Subir archivo baja</span>
+                            </button>
+                        </div>
+                    </form>
+                    <div class="alert alert-danger" role="alert" v-if="mensajeBaja">
+                        {{mensajeBaja}}
+                    </div>
+                </div>
+                <div v-if="archivoBajaOk">
+                    <div class="form-group">
+                        <a class="btn btn-primary"
+                           v-bind:href="'/GES/Resguardo/ArchivoBaja/'+ guidBaja"
+                           target="_blank">Descargar resguardo escaneado</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <br /><br />
+    }
+
+    @if (@Model.FechaBaja != null && @Model.ArchivoBaja != null)
+    {
+        <div class="card border-danger mb-4">
+            <div class="card-header text-danger">
+                <i class="fas fa-caret-down text-danger"></i>
+                Resguardo baja
+            </div>
+            <div class="card-body">
+                <div class="form-group">
+                    <a class="btn btn-primary"
+                       href="/GES/Resguardo/ArchivoBaja/@Model.ArchivoBaja"
+                       target="_blank"><i class="fas fa-file-download"></i> Descargar resguardo escaneado</a>
+                </div>
+            </div>
+        </div>
+        <br /><br />
+    }
+
+</div>
+
+@*<div>
+        <a asp-action="Edit" asp-route-id="@Model.Id">Edit</a> |
+        <a asp-action="Index">Back to List</a>
+    </div>*@
+
+@section Scripts  {
+    <script type="text/javascript">
+        var app = new Vue({
+            el: '#app',
+            data() {
+                return {
+                    generales: false,
+                    mdm: false,
+                    textBusqueda: '123',
+                    files: new FormData(),
+                    filesBaja: new FormData(),
+                    mensaje: '',
+                    mensajeBaja: '',
+                    archivoOk: false,
+                    archivoBajaOk: false,
+                    guid: '',
+                    guidBaja: '',
+                    cargandoArchivo: false,
+                    cargandoArchivoBaja: false
+                }
+            },
+            mounted() {
+            },
+            methods: {
+                fileChange(fileList) {
+                    this.files = new FormData();
+                    this.files.append("file", fileList[0], fileList[0].name);
+                },
+                fileChangeBaja(fileList) {
+                    this.filesBaja = new FormData();
+                    this.filesBaja.append("file", fileList[0], fileList[0].name);
+                },
+                upload(id) {
+                    this.files.set('id', id);
+                    const files = this.files;
+                    this.cargandoArchivo = true;
+                    apiClientPost.post(`/Resguardo/SubirArchivoPDF`, files)
+                        .then(response => {
+                            this.archivoOk = true;
+                            this.cargandoArchivo = false;
+                            this.mensaje = '';
+                            this.guid = response.data;
+                        }).catch(error => {
+                            this.mensaje = error.response.data;
+                            this.cargandoArchivo = false;
+                        });
+                },
+                uploadBaja(id) {
+                    this.filesBaja.set('id', id);
+                    const files = this.filesBaja;
+                    this.cargandoArchivoBaja = true;
+                    apiClientPost.post(`/Resguardo/SubirArchivoBajaPDF`, files)
+                        .then(response => {
+                            this.archivoBajaOk = true;
+                            this.cargandoArchivoBaja = false;
+                            this.mensajeBaja = '';
+                            this.guidBaja = response.data;
+                        }).catch(error => {
+                            this.mensajeBaja = error.response.data;
+                            this.cargandoArchivoBaja = false;
+                        });
+                }
+            }
+        });
+    </script>
+}

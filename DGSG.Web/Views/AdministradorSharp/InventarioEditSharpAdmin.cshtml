@@ -1,0 +1,455 @@
+﻿@model DGSG.Infraestructure.ModelEF.Sharp.InventarioSharpEditAdmin
+
+@{
+    ViewData["Title"] = "InventarioEditSharpAdmin";
+    Layout = "~/Views/Shared/_Layout_AdministradorSharp.cshtml";
+}
+<h1><i class="fas fa-edit"></i> Editar inventario #@Model.pkImpresora</h1>
+<hr />
+<form>
+    <div class="card">
+        <h5 class="card-header"><i class="fas fa-print"></i> Equipo</h5>
+        <div class="card-body">
+            <div class="form-row">
+                <div class="col-4">
+                    <div class="form-group">
+                        <label asp-for="Marca" class="control-label"></label>
+                        <p>@Model.Marca</p>
+                    </div>
+                </div>
+
+                <div class="col-4">
+                    <div class="form-group">
+                        <label asp-for="Modelo" class="control-label"></label>
+                        <p>@Model.Modelo</p>
+                    </div>
+                </div>
+
+                <div class="col-4">
+                    <div class="form-group">
+                        <label asp-for="Serie" class="control-label"></label>
+                        <p>@Model.Serie</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="card mt-2">
+        <h5 class="card-header"><i class="fas fa-map-marker"></i> Ubicación resguardo</h5>
+        <div class="card-body">
+
+            <div class="form-row">
+                <div class="col-4">
+                    <div class="form-group">
+                        <label asp-for="idInmueble" class="control-label"></label>
+                        <p>@Model.idInmueble</p>
+                    </div>
+                </div>
+                <div class="col-4">
+                    <div class="form-group">
+                        <label asp-for="Domicilio" class="control-label"></label>
+                        <p>@Model.Domicilio</p>
+                    </div>
+                </div>
+                <div class="col-4">
+                    <div class="form-group">
+                        <label asp-for="Inmueble" class="control-label"></label>
+                        <p>@Model.Inmueble</p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="form-row">
+                <div class="col-4">
+                    <div class="form-group">
+                        <label asp-for="Organo" class="control-label"></label>
+                        <p>@Model.Organo</p>
+                    </div>
+                </div>
+                <div class="col-4">
+                    <div class="form-group">
+                        <label asp-for="Estado" class="control-label"></label>
+                        <select class="form-control" disabled asp-items="Model.ListaEstados">
+                            <option value="" disabled>Seleccionar</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="col-4">
+                    <div class="form-group">
+                        <label asp-for="Ciudad" class="control-label"></label>
+                        <select class="form-control" disabled asp-items="Model.ListaCiudades">
+                            <option value="" disabled>Seleccionar</option>
+                        </select>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    @*Resguardo inicial*@
+    <div class="card mt-2">
+        <h5 class="card-header"><i class="fas fa-file-pdf"></i> Resguardo</h5>
+        <div class="card-body">
+            @if (Model.ArchivoGuid != null)
+            {
+                <div class="form-row">
+                    <div class="col-2">
+                        <label asp-for="ContadorInicial" class="control-label"></label>
+                        <p>@Model.ContadorInicial</p>
+                    </div>
+                    <div class="col-5">
+                        <label asp-for="Observaciones" class="control-label"></label>
+                        <p>@Model.Observaciones</p>
+                    </div>
+
+                    <div class="col-3">
+                        <label asp-for="UsuarioRegistroResguardo" class="control-label"></label>
+                        <p>@Model.UsuarioRegistroResguardo</p>
+                    </div>
+
+                    <div class="col-2">
+                        <div class="form-group">
+                            <label asp-for="ArchivoGuid" class="control-label"></label>
+                            <br />
+                            <a asp-for="ArchivoGuid"
+                               readonly
+                               disabled
+                               href="\GES\Sharp\Archivo\@Model.ArchivoGuid"
+                               target="_blank"
+                               class="btn btn-info"><i class="fas fa-file-pdf"></i> Descargar PDF</a>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="form-row">
+                    <div class="col-4">
+                        <label class="control-label">Fecha registro resguardo</label>
+                        <p>@Model.RegistroResguardo?.ToString("F")</p>
+                    </div>
+                    <div class="col-4">
+
+                    </div>
+                    <div class="col-4"></div>
+                </div>
+
+                <div class="form-row">
+                    <div class="col-3">
+                        <a asp-controller="AdministradorSharp"
+                           asp-action="QuitarResguardo"
+                           asp-route-id="@Model.pkImpresora"
+                           onclick="return confirm('¿Quitar resguardo?')"
+                           class="btn btn-danger"
+                           value="Eliminar resguardo"><i class="fas fa-trash-alt"></i> Quitar resguardo</a>
+                    </div>
+                </div>
+            }
+            else
+            {
+                <div class="form-row">
+                    <div class="col-12">
+                        <h5><i class="fas fa-times text-danger"></i> Sin documento</h5>
+                    </div>
+                </div>
+            }
+        </div>
+    </div>
+    @*Lista de Reubicaciones*@
+    <div class="form-row mt-2">
+        <div class="col-12">
+            <div class="card">
+                <h5 class="card-header"><i class="fas fa-dolly"></i> Reubicaciones</h5>
+                <div class="card-body">
+                    @if (Model.ListaReubicaciones.Count > 0)
+                    {
+                        <h5>Total: @Model.ListaReubicaciones.Count.ToString()</h5>
+                        @foreach (var item in Model.ListaReubicaciones)
+                        {
+                            <div class="mt-2 border rounded">
+                                <h5 class="mt-1"><i class="fas fa-calendar-day"></i> @item.fdRegistroGuardado.ToString("f")</h5>
+                                @*inmueble*@
+                                <div class="form-row">
+                                    <div class="col-3">
+                                        <label>Id inmueble</label>
+                                        <p>@item.fcIDInmueble</p>
+                                    </div>
+                                    <div class="col-3">
+                                        <label>Estado</label>
+                                        <p>@item.fcEstado</p>
+                                    </div>
+                                    <div class="col-3">
+                                        <label>Ciudad</label>
+                                        <p>@item.fcCiudad</p>
+                                    </div>
+                                    <div class="col-3">
+                                        <label>Organo</label>
+                                        <p>@item.fcOrgano</p>
+                                    </div>
+                                </div>
+
+                                <div class="form-row">
+                                    <div class="col-3">
+                                        <label>Reporte</label>
+                                        @if (@item.fcReporte != null)
+                                        {
+                                            <p>@item.fcReporte</p>
+                                        }
+                                        else
+                                        {
+                                            <p><i class="fas fa-times text-danger"></i></p>
+                                        }
+                                    </div>
+                                    <div class="col-3">
+                                        <label>Usuario resguardo</label>
+                                        @if (@item.fcResguardoUsuario != null)
+                                        {
+                                            <p>@item.fcResguardoUsuario</p>
+                                        }
+                                        else
+                                        {
+                                            <p><i class="fas fa-times text-danger"></i></p>
+                                        }
+                                    </div>
+                                    <div class="col-3">
+                                        <label>Fecha resguardo</label>
+                                        @if (@item.fdResguardo != null)
+                                        {
+                                            <p>@item.fdResguardo?.ToString("f")</p>
+                                        }
+                                        else
+                                        {
+                                            <p><i class="fas fa-times text-danger"></i></p>
+                                        }
+                                    </div>
+                                    <div class="col-3">
+                                        <label>Resguardo</label>
+                                        @if (@item.fcArchivoGuidResguardo != null)
+                                        {
+                                            <p>
+                                                <a class="btn btn-info"
+                                                   href="\GES\Sharp\ArchivoResguardoReubicacion\@item.fcArchivoGuidResguardo\1"
+                                                   target="_blank"><i class="fas fa-file-pdf"></i></a>
+                                            </p>
+                                        }
+                                        else
+                                        {
+                                            <p><i class="fas fa-times text-danger"></i></p>
+                                        }
+                                    </div>
+                                </div>
+
+                                <div class="form-row">
+                                    <div class="col-3">
+                                        <label>Usuario resguardo-reubicación</label>
+                                        @if (@item.fcReubicacionUsuario != null)
+                                        {
+                                            <p>@item.fcReubicacionUsuario</p>
+                                        }
+                                        else
+                                        {
+                                            <p><i class="fas fa-times text-danger"></i></p>
+                                        }
+                                    </div>
+                                    <div class="col-3">
+                                        <label>Fecha resguardo-reubicación</label>
+
+                                        @if (@item.fdReubicacion != null)
+                                        {
+                                            <p>@item.fdReubicacion?.ToString("f")</p>
+                                        }
+                                        else
+                                        {
+                                            <p><i class="fas fa-times text-danger"></i></p>
+                                        }
+                                    </div>
+                                    <div class="col-3">
+                                        <label>Resguardo-reubicación</label>
+                                        @if (@item.fcArchivoGuidReubicacion != null)
+                                        {
+                                            <p>
+                                                <a class="btn btn-info"
+                                                   href="\GES\Sharp\ArchivoResguardoReubicacion\@item.fcArchivoGuidReubicacion\2"
+                                                   target="_blank"><i class="fas fa-file-pdf"></i></a>
+                                            </p>
+                                        }
+                                        else
+                                        {
+                                            <p><i class="fas fa-times text-danger"></i></p>
+                                        }
+                                    </div>
+                                    <div class="col-3">
+
+                                        @if (@item.fcArchivoGuidResguardo != null)
+                                        {
+                                            <p>
+                                                <a class="btn btn-danger"
+                                                   onclick="return confirm('¿Quitar resguardo?')"
+                                                   asp-controller="AdministradorSharp"
+                                                   asp-action="QuitarReubicacionR"
+                                                   asp-route-id="@item.pkInventarioReubicacion">
+                                                    <i class="fas fa-trash-alt"></i> Quitar resguardo
+                                                </a>
+                                            </p>
+                                        }
+                                        @if (@item.fcArchivoGuidReubicacion != null)
+                                        {
+                                            <p>
+                                                <a class="btn btn-danger"
+                                                   onclick="return confirm('¿Quitar resguardo-reubicación?')"
+                                                   asp-controller="AdministradorSharp"
+                                                   asp-action="QuitarReubicacionResgReub"
+                                                   asp-route-id="@item.pkInventarioReubicacion">
+                                                    <i class="fas fa-trash-alt"></i> Quitar resguardo-reubicación
+                                                </a>
+                                            </p>
+                                        }
+                                    </div>
+                                </div>
+
+                            </div>
+                        }
+                    }
+                    else
+                    {
+                        <div class="form-row">
+                            <div class="col-12">
+                                <h5><i class="fas fa-times text-danger"></i> Sin reubicaciones</h5>
+                            </div>
+                        </div>
+                    }
+                </div>
+            </div>
+        </div>
+    </div>
+
+    @*Contadores*@
+    <div class="row mt-2">
+        <div class="col-12">
+            <div class="card">
+                <h5 class="card-header"><i class="fas fa-building"></i> Contadores administración</h5>
+                <div class="card-body">
+
+                    @if (Model.ListaContadorAdministracion.Count > 0)
+                    {
+                        @foreach (var item in Model.ListaContadorAdministracion)
+                        {
+                            <div class="row mt-1">
+                                <div class="col">
+                                    <h5><i class="fas fa-calendar-check"></i> @item.fdContador.ToString("MMMM") @item.fdContador.ToString("yyyy")</h5>
+                                </div>
+                            </div>
+                            <div class="row border">
+                                <div class="col">Mono: @item.fnContadorMono</div>
+                                <div class="col">Color: @item.fnContadorColor</div>
+                                <div class="col">Duplex: @item.fnContadorDuplex</div>
+                                <a class="btn btn-info mt-1 mb-1"
+                                   href="\GES\Sharp\Contador\@item.fcGuid"
+                                   target="_blank">
+                                    <i class="fas fa-file-pdf"></i>
+                                </a>
+                                <a class="btn btn-danger mt-1 mb-1 mr-1 ml-1"
+                                   onclick="return confirm('¿Quitar contador administración?')"
+                                   asp-controller="AdministradorSharp"
+                                   asp-action="QuitarContadorAdministracion"
+                                   asp-route-id="@item.pkContadorAdmin">
+                                    <i class="fas fa-trash-alt"></i>
+                                </a>
+                            </div>
+                        }
+                    }
+                    else
+                    {
+                        <h5><i class="fas fa-times text-danger"></i> Sin información</h5>
+                    }
+
+
+
+
+                </div>
+            </div>
+        </div>
+        @*<div class="col-6">
+                <div class="card">
+                    <h5 class="card-header"><i class="fas fa-building"></i> Contadores SHARP</h5>
+                    <div class="card-body">
+                        @if (Model.ListaContadorSharp.Count > 0)
+                        {
+                            @foreach (var item in Model.ListaContadorSharp)
+                            {
+                                <div class="row mt-1">
+                                    <div class="col">
+                                        <h5><i class="fas fa-calendar-day"></i> @item.fdContador.ToString("MMMM") @item.fdContador.ToString("yyyy")</h5>
+                                    </div>
+                                </div>
+                                <div class="row border">
+                                    <div class="col">Mono: @item.fnContadorMono</div>
+                                    <div class="col">Color: @item.fnContadorColor</div>
+                                    <div class="col">Duplex: @item.fnContadorDuplex</div>
+                                    <a class="btn btn-info mt-1 mb-1"
+                                       href="\GES\Sharp\Contador\@item.fcGuid"
+                                       target="_blank">
+                                        <i class="fas fa-file-pdf"></i>
+                                    </a>
+                                    <a class="btn btn-danger mt-1 mb-1 mr-1 ml-1"
+                                       onclick="return confirm('¿Quitar contador?')"
+                                       asp-controller="AdministradorSharp"
+                                       asp-action="QuitarContadorSharp"
+                                       asp-route-id="@item.pkContadores">
+                                        <i class="fas fa-trash-alt"></i>
+                                    </a>
+                                </div>
+                            }
+                        }
+                        else
+                        {
+                            <h5><i class="fas fa-times text-danger"></i> Sin información</h5>
+                        }
+                    </div>
+                </div>
+            </div>*@
+    </div>
+
+    <div class="row mt-2 mb-2">
+        <div class="col-12">
+            <div class="card border-danger">
+                <div class="card-header">
+                    <i class="fas fa-level-down-alt text-danger"></i> Baja
+                </div>
+                <div class="card-body">
+                    <div class="form-row">
+                        <form action="BajaInventario">
+                            <div class="col-3">
+                                <label>Motivo</label>
+                                <select class="form-control">
+                                    <option value="" selected disabled>Seleccionar</option>
+                                </select>
+                            </div>
+                            <div class="col-5">
+                                <label>Comentarios</label>
+                                <textarea class="form-control" rows="2"></textarea>
+                            </div>
+                       
+                            <div class="col-3">
+                                <label class="control-label"></label><br />
+                                <button class="btn btn-danger"
+                                        asp-controller="AdministradorSharp"
+                                        asp-action="BajaInventario"
+                                        type="submit">
+                                    <i class="fas fa-level-down-alt"></i> Baja de inventario
+                                </button>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    @*<div class="form-row mt-2">
+            <div class="col-12">
+                <div class="form-group">
+                    <input type="submit" value="Guardar" class="btn btn-primary" />
+                </div>
+            </div>
+        </div>*@
+</form>

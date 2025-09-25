@@ -1,0 +1,95 @@
+﻿@model DGSG.Core.ViewModel.ImpresorasKonika.ImpresoraEdit
+
+@{
+    ViewData["Title"] = "Editar";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+<h2><i class="fas fa-edit"></i> Editar #@Model.Id</h2>
+
+<hr />
+<div class="row">
+    <div class="col-md-8 col-lg-12">
+        <form asp-action="EditarImp">
+            @*<div class="form-row">
+                    <div class="form-group col-md-6">
+                        <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+                        <input type="hidden" asp-for="Id" />
+                        <label asp-for="Id" class="control-label"></label>
+                        <input asp-for="Id" class="form-control" />
+                        <span asp-validation-for="Id" class="text-danger"></span>
+                    </div>
+                    <div class="form-group col-md-6">
+                        <label asp-for="Tipo" class="control-label"></label>
+                        <input asp-for="Tipo" class="form-control" />
+                        <span asp-validation-for="Tipo" class="text-danger"></span>
+                    </div>
+                </div>
+                <div class="form-row">
+                    <div class="form-group col-md-6">
+                        <label asp-for="Modelo" class="control-label"></label>
+                        <input asp-for="Modelo" class="form-control" />
+                        <span asp-validation-for="Modelo" class="text-danger"></span>
+                    </div>
+                    <div class="form-group col-md-6">
+                        <label asp-for="Serie" class="control-label"></label>
+                        <input asp-for="Serie" class="form-control" />
+                        <span asp-validation-for="Serie" class="text-danger"></span>
+                    </div>
+                </div>*@
+            <div class="form-group">
+                <label asp-for="Inmueble" class="control-label"></label>
+                <input asp-for="Inmueble" class="form-control" />
+                @Html.HiddenFor(model => model.Id)
+                <span asp-validation-for="Inmueble" class="text-danger"></span>
+            </div>
+            <div class="form-group">
+                <label asp-for="Domicilio" class="control-label"></label>
+                <input asp-for="Domicilio" class="form-control" />
+                <span asp-validation-for="Domicilio" class="text-danger"></span>
+            </div>
+            <div class="form-group">
+                <label asp-for="Colonia" class="control-label"></label>
+                <input asp-for="Colonia" class="form-control" />
+                <span asp-validation-for="Colonia" class="text-danger"></span>
+            </div>
+            <div class="form-group">
+                <label asp-for="CodigoPostal" class="control-label"></label>
+                <input asp-for="CodigoPostal" class="form-control" />
+                <span asp-validation-for="CodigoPostal" class="text-danger"></span>
+            </div>
+            <div class="form-row">
+                <div class="form-group col-md-6">
+                    <label asp-for="Ciudad" class="control-label"></label>
+                    <input asp-for="Ciudad" class="form-control" />
+                    <span asp-validation-for="Ciudad" class="text-danger"></span>
+                </div>
+                <div class="form-group col-md-6">
+                    <label asp-for="Estado" class="control-label"></label>
+
+                    <select asp-for="Estado" class="form-control">
+                        @foreach (var item in Model.ListaEstados)
+                        {
+                            <option value="@item.ToString().ToUpper()">
+                                @item.ToString().ToUpper()
+                            </option>
+                        }
+                    </select>
+
+                    @*<input asp-for="Estado" class="form-control" />
+                        <span asp-validation-for="Estado" class="text-danger"></span>*@
+                </div>
+            </div>
+
+
+            <div class="form-group">
+                <input type="submit"
+                       value="Editar"
+                       class="btn btn-primary" />
+            </div>
+
+            <br /><br />
+        </form>
+    </div>
+</div>
+

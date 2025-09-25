@@ -1,0 +1,367 @@
+﻿@model DGSG.Infraestructure.ModelEF.Sharp.InventarioSHARPEF
+
+@{
+    ViewData["Title"] = "Detalle";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+<h2><i class="fas fa-print"></i> SHARP #@Model.pkImpresora</h2>
+
+<div class="row">
+    <div class="col-6">
+        <div class="card">
+            <div class="card-header">
+                <i class="fas fa-clipboard"></i> <b>Datos generales</b>
+            </div>
+            <div class="card-body">
+                <dl>
+                    <dt>
+                        @Html.DisplayNameFor(model => model.fcMcanufacturer)
+                    </dt>
+                    <dd>
+                        @Html.DisplayFor(model => model.fcMcanufacturer)
+                    </dd>
+                    <dt>
+                        @Html.DisplayNameFor(model => model.fcModeloImpresora)
+                    </dt>
+                    <dd>
+                        @Html.DisplayFor(model => model.fcModeloImpresora)
+                    </dd>
+                    <dt>
+                        @Html.DisplayNameFor(model => model.fcSerieImpresora)
+                    </dt>
+                    <dd>
+                        @Html.DisplayFor(model => model.fcSerieImpresora)
+                    </dd>
+                    <dt>
+                        @Html.DisplayNameFor(model => model.fcDetalle)
+                    </dt>
+                    <dd>
+                        @Html.DisplayFor(model => model.fcDetalle)
+                    </dd>
+                    <dt>
+                        @Html.DisplayNameFor(model => model.dtFechaAsignacion)
+                    </dt>
+                    <dd>
+                        @Html.DisplayFor(model => model.dtFechaAsignacion)
+                    </dd>
+                </dl>
+            </div>
+        </div>
+    </div>
+    <div class="col-6">
+        <div class="card">
+            <div class="card-header">
+                <i class="fas fa-map-marker"></i> <b>Ubicación</b>
+            </div>
+            <div class="card-body">
+                <dl>
+                    <dt>
+                        @Html.DisplayNameFor(model => model.fcIDInmueble)
+                    </dt>
+                    <dd>
+                        @Html.DisplayFor(model => model.fcIDInmueble)
+                    </dd>
+                    <dt>
+                        @Html.DisplayNameFor(model => model.fcOrgano)
+                    </dt>
+                    <dd>
+                        @Html.DisplayFor(model => model.fcOrgano)
+                    </dd>
+                    <dt>
+                        @Html.DisplayNameFor(model => model.fcInmueble)
+                    </dt>
+                    <dd>
+                        @Html.DisplayFor(model => model.fcInmueble)
+                    </dd>
+                    <dt>
+                        @Html.DisplayNameFor(model => model.fcDomicilio)
+                    </dt>
+                    <dd>
+                        @Html.DisplayFor(model => model.fcDomicilio)
+                    </dd>
+                    <dt>
+                        @Html.DisplayNameFor(model => model.fcCiudad)
+                    </dt>
+                    <dd>
+                        @Html.DisplayFor(model => model.fcCiudad)
+                    </dd>
+                    <dt>
+                        @Html.DisplayNameFor(model => model.fcEstado)
+                    </dt>
+                    <dd>
+                        @Html.DisplayFor(model => model.fcEstado)
+                    </dd>
+                    <dt>
+                        @Html.DisplayNameFor(model => model.fcUbicacionDetalle)
+                    </dt>
+                    <dd>
+                        @Html.DisplayFor(model => model.fcUbicacionDetalle)
+                    </dd>
+                </dl>
+                <a class="btn btn-secondary"
+                   asp-controller="Sharp"
+                   asp-action="Edit"
+                   asp-route-id="@Model.pkImpresora">
+                    <i class="fas fa-pen"></i> Editar
+                </a>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div id="app">
+    @*Formulario resguardo sharp*@
+    <form method="POST" enctype="multipart/form-data">
+        <h5><i class="fas fa-check"></i> Resguardo SHARP</h5>
+        <div class="card">
+            <div class="card-body">
+                <div class="row">
+                    @*<div class="col-2">
+                            <a class="btn btn-info" href="#"><i class="fas fa-file-pdf"></i> PDF</a>
+                        </div>*@
+                    <div class="col-12">
+                        @if (Model.fcArchivoGuid == null)
+                        {
+                            <div class="row">
+                                @*<div class="col">
+                                        <label>Es correcto?</label>
+                                        <input type="hidden" asp-for="@Model.pkImpresora" />
+                                        <select asp-for="@Model.fiResguardoSharpCorrecto"
+                                                id="selectCorrecto"
+                                                name="fiResguardoSharpCorrecto"
+                                                v-model="datosValidacion.correcto"
+                                                class="form-control">
+                                            <option value="" disabled>Seleccionar</option>
+                                            <option value="1">Si</option>
+                                            <option value="0">No</option>
+                                        </select>
+                                    </div>*@
+                                <input type="hidden" name="pkImpresora" asp-for="@Model.pkImpresora" />
+                                <div class="col-4">
+                                    <input type="file"
+                                           id="customFile"
+                                           lang="es"
+                                           name="fcArchivoGuid"
+                                           class="form-control-file"
+                                           asp-for="@Model.fcArchivoGuid" />
+                                </div>
+
+                                <div class="col-4">
+                                    <label>Observaciones</label>
+                                    @*<input type="text" class="form-control" />*@
+                                    <textarea asp-for="@Model.fcObservaciones"
+                                              rows="2"
+                                              name="fcObservaciones"
+                                              class="form-control"></textarea>
+                                </div>
+                                <div class="col-2">
+                                    <label>Contador inicial</label>
+                                    <input asp-for="@Model.fnContadorInicial"
+                                           type="number"
+                                           min="0"
+                                           class="form-control"
+                                           name="fnContadorInicial" />
+                                </div>
+                                <div class="col-2">
+                                    <label>Fecha alta</label>
+                                    <input type="text"
+                                           autocomplete="off"
+                                           name="fdAltaEquipo"
+                                           class="datepicker form-control"
+                                           asp-for="@Model.fdAltaEquipo" />
+                                </div>
+                            </div>
+
+                            <input type="submit"
+                                   value="Subir PDF"
+                                   onclick="return confirm('Subir PDF?')"
+                                   asp-controller="Sharp"
+                                   asp-action="RegistroPdf"
+                                   class="btn btn-primary mt-2" />
+                        }
+                        @if (Model.fcArchivoGuid != null)
+                        {
+                            <div class="row">
+                                <div class="col-2">
+                                    <a class="btn btn-info"
+                                       href="\GES\Sharp\Archivo\@Model.fcArchivoGuid"
+                                       target="_blank"><i class="fas fa-file-pdf"></i> Descargar PDF</a>
+                                </div>
+                                <div class="col-4">
+                                    <b>Observaciones:</b><p>@Model.fcObservaciones</p>
+                                </div>
+                                <div class="col-2">
+                                    <b>Contador inicial:</b><p>@Model.fnContadorInicial</p>
+                                </div>
+                                <div class="col-3">
+                                    <b>Fecha alta:</b><p>@Model.fdAltaEquipo?.ToString("D")</p>
+                                </div>
+                            </div>
+                        }
+                    </div>
+                </div>
+            </div>
+        </div>
+    </form>
+    <br />
+
+    @*lista de reubicaciones*@
+    @if (Model.ListaReubicaciones.Count > 0)
+    {
+        <h5><i class="fas fa-dolly"></i> Reubicaciones</h5>
+        <div class="row">
+            <div class="col-12">
+                @foreach (var item in Model.ListaReubicaciones)
+                {
+                    <div class="card m-2">
+                        <div class="card-header">
+                            <b><i class="fas fa-dolly"></i> ID: @item.fcIDInmueble, @item.fcEstado - @item.fdRegistroGuardado.ToString("f")</b>
+                        </div>
+                        <div class="card-body">
+                            <div class="row">
+                                <div class="col-6">
+                                    @*formulario subir resguardo*@
+                                    @if (item.fcArchivoGuidResguardo == null)
+                                    {
+                                        <form method="post" enctype="multipart/form-data">
+                                            <input type="hidden" asp-for="@item.pkInventarioReubicacion" />
+                                            <input type="hidden" asp-for="@item.fkInventarioSharp" />
+                                            <label>Archivo resguardo</label>
+                                            <input type="file"
+                                                   class="form-control-file"
+                                                   asp-for="@item.fcArchivoGuidResguardo"
+                                                   lang="es" />
+
+                                            <input type="submit"
+                                                   onclick="return confirm('¿Subir resguardo-reubicación?')"
+                                                   asp-controller="Sharp"
+                                                   asp-action="RegistrarResguardoReubicacion"
+                                                   value="Subir resguardo-reubicación"
+                                                   class="btn btn-primary mt-2" />
+                                        </form>
+                                    }
+                                    else
+                                    {
+                                        <a class="btn btn-info"
+                                           href="\GES\Sharp\ArchivoResguardoReubicacion\@item.fcArchivoGuidResguardo\1"
+                                           target="_blank">
+                                            <i class="fas fa-file-download"></i> Descargar resguardo-reubicación
+                                        </a>
+                                    }
+                                </div>
+                                <div class="col-6">
+                                    @if (item.fcArchivoGuidReubicacion == null)
+                                    {
+                                        <form method="post" enctype="multipart/form-data">
+                                            <input type="hidden" asp-for="@item.pkInventarioReubicacion" />
+                                            <input type="hidden" asp-for="@item.fkInventarioSharp" />
+                                            <label>Archivo reubicación</label>
+                                            <input type="file"
+                                                   class="form-control-file"
+                                                   asp-for="@item.fcArchivoGuidReubicacion"
+                                                   lang="es" />
+
+                                            <input type="submit"
+                                                   onclick="return confirm('¿Subir reubicación?')"
+                                                   asp-controller="Sharp"
+                                                   asp-action="RegistrarReubicacion"
+                                                   value="Subir reubicación"
+                                                   class="btn btn-primary mt-2" />
+                                        </form>
+                                    }
+                                    else
+                                    {
+                                        <a class="btn btn-info"
+                                           href="\GES\Sharp\ArchivoResguardoReubicacion\@item.fcArchivoGuidReubicacion\2"
+                                           target="_blank">
+                                            <i class="fas fa-file-download"></i> Descargar reubicación
+                                        </a>
+                                    }
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                }
+            </div>
+        </div>
+    }
+
+    @*Contadores*@
+    <div class="row mb-5 mt-2">
+        <div class="col-12">
+            <div class="card">
+                <div class="card-header">
+                    <b><i class="fas fa-building"></i> Captura de contadores por parte de la administración de edificio</b>
+                </div>
+                <div class="card-body">
+                    <h3>
+                        <a asp-controller="Sharp"
+                           asp-route-id="@Model.pkImpresora"
+                           asp-action="RegistroAdministracion">Registro administración</a>
+                    </h3>
+                </div>
+            </div>
+        </div>
+
+        @*<div class="col-6">
+            <div class="card">
+                <div class="card-header">
+                    <b><i class="fas fa-building"></i> Captura de contadores por parte de SHARP</b>
+                </div>
+                <div class="card-body">
+                    <h3>
+                        <a asp-controller="Sharp"
+                           asp-route-id="@Model.pkImpresora"
+                           asp-action="RegistroSharp">Registro Sharp</a>
+                    </h3>
+                </div>
+            </div>
+        </div>*@
+    </div>
+
+
+</div>
+
+
+<br />
+<br />
+<br />
+<br />
+<br />
+<br />
+<br />
+<br />
+
+@*<dl class="dl-horizontal">
+            <dt>
+                @Html.DisplayNameFor(model => model.fiResguardoSharpCorrecto)
+            </dt>
+            <dd>
+                @Html.DisplayFor(model => model.fiResguardoSharpCorrecto)
+            </dd>
+            <dt>
+                @Html.DisplayNameFor(model => model.fdRegistroResguardo)
+            </dt>
+            <dd>
+                @Html.DisplayFor(model => model.fdRegistroResguardo)
+            </dd>
+            <dt>
+                @Html.DisplayNameFor(model => model.fcUsuarioRegistroResguardo)
+            </dt>
+            <dd>
+                @Html.DisplayFor(model => model.fcUsuarioRegistroResguardo)
+            </dd>
+    </dl>*@
+
+@section Scripts {
+    <script type="text/javascript">
+        $(document).ready(function () {
+            $('.datepicker').datepicker({
+                language: "es",
+                autoclose: true,
+                format: "dd/mm/yyyy"
+            });
+        });
+    </script>
+}

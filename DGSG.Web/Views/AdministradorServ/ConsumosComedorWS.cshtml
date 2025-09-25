@@ -1,0 +1,263 @@
+﻿@{
+    ViewData["Title"] = "ConsumosComedorWS";
+    Layout = "~/Views/Shared/_Layout_AdministradorServ.cshtml";
+}
+
+<h2>Consumos Comedor WS</h2>
+<div id="app">
+    <div class="container-fluid">
+
+        <div class="row">
+            <div class="col-2">
+                <p-calendar v-model="sOpciones.fechaIni"
+                            :showIcon="true"
+                            dateFormat="dd.mm.yy" />
+            </div>
+            <div class="col-2">
+                <p-calendar v-model="sOpciones.fechaFin"
+                            :showIcon="true"
+                            dateFormat="dd.mm.yy" />web
+            </div>
+            <div class="col-2">
+                <select id="selectComedor"
+                        v-model="sOpciones.comedor"
+                        class="form-control">
+                    <option disabled value="null">Seleccionar comedor</option>
+                    <option value="110">Ajusco 170</option>
+                    <option value="99">Ajusco 200</option>
+                    <option value="107">Naucalpan</option>
+                    <option value="109">Nezahualcóyotl</option>
+                    <option value="106">Periférico 1950</option>
+                    <option value="1">Periférico 2321</option>
+                    <option value="101">Prisma</option>
+                    <option value="108">Reclusorio Norte</option>
+                    <option value="105">Reclusorio Oriente</option>
+                    <option value="104">Reclusorio Sur</option>
+                    <option value="103">Revolución 1508</option>
+                    <option value="102">San Lázaro</option>
+                    <option value="100">Sede</option>
+                </select>
+            </div>
+            <div class="col-2">
+                <input type="text"
+                       autocomplete="off"
+                       placeholder="Numero de expediente"
+                       v-model="sOpciones.numExpediente"
+                       name="inputNumExpediente"
+                       class="form-control" />
+            </div>
+            <div class="col-2">
+                <button class="btn btn-primary" 
+                        :disabled="cargado == false"
+                        v-on:click="tablero()">
+                    <i class="fas fa-search"></i>
+                </button>
+                <button class="btn btn-secondary" v-on:click="limpiarVariable()">
+                    <i class="fas fa-eraser"></i>
+                </button>
+            </div>
+            <div class="col-2"></div>
+        </div>
+
+        <div class="row text-center" v-if="!cargado">
+            <div class="col-12">
+                <i class="fas fa-spinner fa-spin fa-6x"></i>
+            </div>
+        </div>
+        
+        <div class="row mt-3" v-if="cargado && dataApi.totalRegistros>0">
+            <div class="col-12">
+                <div class="card-group">
+                    <div class="card">
+                        <div class="card-body">
+                            <table class="table table-sm table-hover">
+                                <thead>
+                                    <tr>
+                                        <th>Comedor</th>
+                                        <th>Total</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr v-for="item in dataApi.listaComedores">
+                                        <td>{{item.comedor}}</td>
+                                        <td>{{item.total}}</td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                    <div class="card">
+                        <div class="card-body">
+                            <pie-chart :styles="myStylesPie"
+                                       :chartdata="dataApi.chartPieComedores"
+                                       :options="optionsO"></pie-chart>
+                        </div>
+                    </div>
+                    <div class="card">
+                        <div class="card-body">
+                            <bar-chart :chartdata="dataApi.chartBarComedores"
+                                       :options="optionsB"></bar-chart>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="row mt-3" v-if="cargado && dataApi.totalRegistros>0">
+            <div class="col-12">
+                <line-chart :styles="myStylesLine"
+                            :chartdata="dataApi.chartLineConsumos"
+                            :options="optionsLine"></line-chart>
+            </div>
+        </div>
+
+        @*<div class="row">
+            <div class="col-12">
+                {{dataApi}}
+            </div>
+        </div>*@
+
+    </div>
+</div>
+
+@section Scripts {
+    <script type="text/javascript">
+        moment.locale("es-us");
+
+        Vue.component('pie-chart', {
+            props: ['chartdata', 'options'],
+            extends: VueChartJs.Pie,
+            mounted() {
+                this.renderChart(this.chartdata, this.options)
+            }
+        });
+
+        Vue.component('bar-chart', {
+            props: ['chartdata', 'options'],
+            extends: VueChartJs.HorizontalBar,
+            mounted() {
+                this.renderChart(this.chartdata, this.options)
+            }
+        });
+
+        Vue.component('line-chart', {
+            props: ['chartdata', 'options'],
+            extends: VueChartJs.Line,
+            mounted() {
+                this.renderChart(this.chartdata, this.options)
+            }
+        });
+
+        var app = new Vue({
+            el: '#app',
+            components: {
+                'p-calendar': calendar
+            },
+            data: {
+                dataApi: null,
+                cargado: false,
+                sOpciones: {
+                    fechaIni: null,
+                    fechaFin: null,
+                    comedor: null,
+                    numExpediente: null
+                },
+                mensaje: '',
+                optionsO: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: { colorschemes: { scheme: 'tableau.Tableau10' } },
+                    legend: {
+                        display: false
+                    }
+                },
+                optionsLine: {
+                    responsive: true, maintainAspectRatio: false,
+                    plugins: { colorschemes: { scheme: 'tableau.Tableau10' } },
+                    scales: {
+                        yAxes: [{
+                            ticks: {
+                                beginAtZero: true
+                            }
+                        }]
+                    },
+                    legend: {
+                        display: true
+                    }
+                },
+                optionsB: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: { colorschemes: { scheme: 'tableau.Tableau10' } },
+                    scales: {
+                        xAxes: [{
+                            stacked: true
+                        }],
+                        yAxes: [{
+                            stacked: true,
+                            ticks: {
+                                display: false //this will remove only the label
+                            }
+                        }]
+                    },
+                    legend: {
+                        display: false
+                    }
+                }
+            },
+            computed: {
+                myStylesBar() {
+                    return {
+                        height: `950px`,
+                        position: 'relative'
+                    }
+                },
+                myStylesPie() {
+                    return {
+                        position: 'relative'
+                    }
+                },
+                myStylesLine() {
+                    return {
+                        height: `500px`,
+                        position: 'relative'
+                    }
+                },
+                axiosParams() {
+                    const paramsGet = new URLSearchParams();
+                    paramsGet.append('fechaIni', this.sOpciones.fechaIni != null ? moment(this.sOpciones.fechaIni).format('DD/MM/YYYY') : "null");
+                    paramsGet.append('fechaFin', this.sOpciones.fechaFin != null ? moment(this.sOpciones.fechaFin).format('DD/MM/YYYY') : "null");
+                    paramsGet.append('comedor', this.sOpciones.comedor);
+                    paramsGet.append('numExpediente', this.sOpciones.numExpediente);
+                    return paramsGet;
+                }
+            },
+            mounted() {
+                this.tablero();
+            },
+            methods: {
+                tablero() {
+                    this.cargado = false;
+                    apiClient.get(`/AdministradorServ/GetConsumosComedorWS`,
+                        {
+                            params: this.axiosParams
+                        })
+                        .then(response => {
+                            this.cargado = true;
+                            this.dataApi = response.data;
+                            
+                        }).catch(error => {
+                            this.mensaje = error.response.data;
+                            this.cargado = false;
+                        });
+                },
+                limpiarVariable() {
+                    this.sOpciones.fechaIni = null;
+                    this.sOpciones.fechaFin = null;
+                    this.sOpciones.comedor = null;
+                    this.sOpciones.numExpediente = null;
+                }
+            }
+        });
+    </script>
+}

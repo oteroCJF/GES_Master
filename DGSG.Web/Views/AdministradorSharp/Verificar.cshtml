@@ -1,0 +1,119 @@
+﻿
+@{
+    ViewData["Title"] = "Verificar";
+    Layout = "~/Views/Shared/_Layout_AdministradorSharp.cshtml";
+}
+
+<div id="app">
+    <h2><i class="fas fa-search"></i> Verificar</h2>
+
+    <div class="row">
+        <div class="col-12">
+            <input class="form-control"
+                   placeholder="Busqueda"
+                   v-on:keyup.enter="getInventario($event.target.value,1)"
+                   autocomplete="off" />
+        </div>
+    </div>
+    <div class="row mt-3" v-if="buscando">
+        <div class="col-12 text-center">
+            <i class="fas fa-spinner fa-6x fa-spin"></i>
+        </div>
+    </div>
+    <div class="row mt-3" v-if="!buscando">
+        <div class="col-12">
+            <table class="table table-sm table-hover table-bordered">
+                <thead class="thead-dark">
+                    <tr>
+                        <th>#</th>
+                        <th>Id</th>
+                        <th>Marca</th>
+                        <th>Modelo</th>
+                        <th>Serie</th>
+                        <th>ID Inmueble</th>
+                        <th>Inmueble</th>
+                        <th>Organo</th>
+                        <th></th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr v-for="(item,index) in info.listaObjeto">
+                        <td>{{index+1}}</td>
+                        <td>{{item.id}}</td>
+                        <td>{{item.marca}}</td>
+                        <td>{{item.modelo}}</td>
+                        <td>{{item.serie}}</td>
+                        <td>{{item.idInmueble}}</td>
+                        <td>{{item.inmueble}}</td>
+                        <td>{{item.organo}}</td>
+                        <td class="align-items-center">
+                            <a :href="'/AdministradorSharp/InventarioEditSharpAdmin/' + item.id"><i class="fas fa-edit"></i></a>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+</div>
+
+@section Scripts {
+    <script type="text/javascript">
+        Vue.use(Toasted, {
+            iconPack: 'fontawesome',
+            position: 'bottom-right',
+            duration: 3000
+        });
+
+        var app = new Vue({
+            el: '#app',
+            data() {
+                return {
+                    info: [],
+                    buscando: false,
+                    mensaje: '',
+                    error: null,
+                }
+            },
+            computed: {
+            },
+            mounted() {
+                this.getInventario('', 1);
+            },
+            methods: {
+                getInventario(s, n) {
+                    this.buscando = true;
+                    var self = this;
+                    apiClient.get(`/ImpresorasSharp/ListaSharp`, {
+                        params: {
+                            searchString: s,
+                            pageNumber: n
+                        }
+                    })
+                        .then(response => {
+                            this.info = response.data
+                            this.buscando = false;
+                        }).catch(error => {
+                            this.error = error.response.data;
+                            this.buscando = false;
+                            this.mensajeToast(2, error.response.data, self);
+                        });
+                },
+                mensajeToast(tipo, mensaje, t) {
+                    if (tipo == 1)
+                        t.$toasted.success(mensaje, {
+                            icon: {
+                                name: 'check'
+                            }
+                        });
+                    else
+                        t.$toasted.error(mensaje, {
+                            icon: {
+                                name: 'times'
+                            }
+                        });
+                }
+            }
+        });
+    </script>
+}

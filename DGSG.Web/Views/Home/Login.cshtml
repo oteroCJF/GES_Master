@@ -1,0 +1,24 @@
+﻿
+@model DGSG.Web.Models.UserCookie
+
+@{
+    ViewData["Title"] = "Login";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+<div class="text-center">
+    <div class="form-signin">
+        @using (Html.BeginForm("LoginForm", "Home", FormMethod.Post))
+        {
+        <h1 class="h3 mb-3 font-weight-normal">Iniciar sesión</h1>
+        <label asp-for="Usuario" for="inputEmail" class="sr-only">Usuario</label>
+        @Html.TextBoxFor(model => model.Usuario, new { placeholder = "Usuario", @class = "form-control" })
+        <label asp-for="Password" for="inputPassword" class="sr-only">Contraseña</label>
+        @Html.TextBoxFor(model => model.Password, new { placeholder = "Password", @class = "form-control", @type = "password" })
+        <button class="btn btn-lg btn-primary btn-block mt-3" type="submit" id="login">
+            <i class="fas fa-sign-in-alt"></i> Entrar
+        </button>
+        @Html.HiddenFor(model => model.Id, new { id = "hdnFlag" });
+        <p class="mt-5 mb-3 text-muted"><i class="fas fa-copyright"></i> @DateTime.Now.Year - DGSG </p>
+        }
+    </div>
+</div>

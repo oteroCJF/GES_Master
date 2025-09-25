@@ -1,0 +1,115 @@
+[
+  {
+    "outputFileName": "wwwroot/css/site.min.css",
+    "inputFiles": [
+      "wwwroot/css/site.css",
+      "wwwroot/lib/bootstrap/dist/css/bootstrap.css",
+      "wwwroot/lib/fontawesome/css/fontawesome.css",
+      "wwwroot/lib/fontawesome/css/solid.css",
+      "wwwroot/lib/primevue/resources/themes/nova-light/theme.css",
+      "wwwroot/lib/primevue/resources/primevue.min.css",
+      "wwwroot/lib/primevue/resources/primeicons/primeicons.css",
+      "wwwroot/css/vuejs-dialog.min.css",
+      "wwwroot/lib/bootstrap-datepicker/css/bootstrap-datepicker3.css"
+    ],
+    "minify": {
+      "enabled": true,
+      "renameLocals": true
+    },
+    "sourceMap": false
+  },
+  { //PIVOT
+    "outputFileName": "wwwroot/css/PivotView.min.css",
+    "inputFiles": [
+      "wwwroot/css/PivotView.css"
+    ],
+    "minify": {
+      "enabled": true,
+      "renameLocals": true
+    },
+    "sourceMap": false
+  },
+  {
+    "outputFileName": "wwwroot/js/site.min.js",
+    "inputFiles": [
+      "wwwroot/js/site.js",
+      "wwwroot/js/serviceAxios.js"
+    ],
+    "minify": {
+      "enabled": true,
+      "renameLocals": true
+    },
+    "sourceMap": false
+  },
+  {
+    "outputFileName": "wwwroot/js/sitePlugins.min.js",
+    "inputFiles": [
+      "wwwroot/lib/jquery/dist/jquery.min.js",
+      "wwwroot/lib/bootstrap/dist/js/bootstrap.bundle.min.js",
+      "wwwroot/js/vue.min.js",
+      "wwwroot/js/axios.min.js",
+      "wwwroot/js/Chart.min.js",
+      "wwwroot/js/vue-chartjs.min.js",
+      "wwwroot/js/chartjs-plugin-colorschemes.min.js",
+      "wwwroot/lib/moment/moment.min.js",
+      "wwwroot/lib/moment/moment-with-locales.min.js",
+      "wwwroot/lib/primevue/components/accordion/accordion.umd.min.js",
+      "wwwroot/lib/primevue/components/accordiontab/accordiontab.umd.min.js",
+      "wwwroot/lib/primevue/components/dataview/dataview.umd.min.js",
+      "wwwroot/lib/primevue/components/dataviewlayoutoptions/dataviewlayoutoptions.umd.min.js",
+      "wwwroot/lib/primevue/components/paginator/paginator.umd.min.js",
+      "wwwroot/lib/primevue/components/panel/panel.umd.min.js",
+      "wwwroot/lib/primevue/components/sidebar/sidebar.umd.min.js",
+      "wwwroot/lib/primevue/components/tabview/tabview.umd.min.js",
+      "wwwroot/lib/primevue/components/tabpanel/tabpanel.umd.min.js",
+      "wwwroot/lib/primevue/components/calendar/calendar.umd.min.js",
+      "wwwroot/lib/vuejs-dialog/vuejs-dialog.min.js",
+      "wwwroot/lib/vue-toasted/vue-toasted.min.js",
+      "wwwroot/lib/vuelidate/vuelidate.min.js",
+      "wwwroot/lib/vuelidate/validators.min.js",
+      "wwwroot/lib/bootstrap-datepicker/js/bootstrap-datepicker.js",
+      "wwwroot/lib/bootstrap-datepicker/locales/bootstrap-datepicker.es.min.js"
+    ],
+    "minify": {
+      "enabled": false,
+      "renameLocals": false
+    },
+    "sourceMap": false
+  },
+  { //PIVOT
+    "outputFileName": "wwwroot/js/pivotContratos.min.js",
+    "inputFiles": [
+      "wwwroot/js/pivotContratos.js"
+    ],
+    "minify": {
+      "enabled": true,
+      "renameLocals": true
+    },
+    "sourceMap": false
+  },
+  { //PIVOT
+    "outputFileName": "wwwroot/js/pivotEmpleados.min.js",
+    "inputFiles": [
+      "wwwroot/js/pivotEmpleados.js"
+    ],
+    "minify": {
+      "enabled": true,
+      "renameLocals": true
+    },
+    "sourceMap": false
+  },
+  { //PIVOT
+    "outputFileName": "wwwroot/js/pivot-bundle.min.js",
+    "inputFiles": [
+      "wwwroot/js/seadragon-pivot-standalone-min.js",
+      "wwwroot/js/vue.min.js",
+      "wwwroot/js/axios.min.js",
+      "wwwroot/js/serviceAxios.js"
+    ],
+    "minify": {
+      "enabled": false,
+      "renameLocals": false
+    },
+    "sourceMap": false
+  }
+]

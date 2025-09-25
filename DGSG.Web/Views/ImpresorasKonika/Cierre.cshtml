@@ -1,0 +1,233 @@
+﻿
+@{
+    ViewData["Title"] = "Cierre";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+<h2><i class="fas fa-door-closed"></i> Cierre</h2>
+<div id="app">
+
+    <div class="row">
+        <div class="col-lg-12">
+            <p><i class="fas fa-file-word"></i><a href="~/ResguardoBase/Acta_Cierre.doc" target="_blank"> Descargar documento de cierre</a></p>
+        </div>
+    </div>
+
+    <form>
+        <div class="form-row">
+            <div class="form-group col-lg-6">
+                <label for="inputEstado">Estado</label>
+
+                <select id="inputEstado"
+                        class="form-control"
+                        v-on:change="busquedaEstadoRep($event)"
+                        v-model="selectEstado">
+                    <option disabled value="">Seleccionar</option>
+                    <option v-for="item in estados"
+                            :value="item.key"
+                            :key="item">
+                        {{item.key}}
+                    </option>
+                </select>
+            </div>
+            <div class="col-lg-6" v-if="selectEstado!=''">
+                <label for="inputCiudad"> Ciudad</label>
+                <select id="inputCiudad"
+                        v-if="selectEstado!=''"
+                        v-model="selectCiudad"
+                        v-on:change="cierreCiudad($event)"
+                        class="form-control">
+                    <option disabled value="">Seleccionar</option>
+                    <option v-for="ciudad in ciudades">
+                        {{ciudad.key}}
+                    </option>
+                </select>
+            </div>
+        </div>
+
+        <div class="row" v-if="selectEstado!='' && selectCiudad!=''">
+            <div class="col-lg-12">
+                <div class="card">
+                    <div class="card-header">Cierre</div>
+                    <div class="card-body">
+                        <div class="form-group">
+                            <label for="archivoPdf1">
+                                <i class="fas fa-file-pdf"></i> Subir archivo PDF
+                            </label>
+                            <input type="file" name="file"
+                                   class="form-control-file"
+                                   v-on:change="fileChange($event.target.files)">
+                        </div>
+
+                        <div class="form-group">
+                            <button class="btn btn-primary"
+                                    type="button"
+                                    @@click="upload()"
+                                    :disabled="cargandoArchivo">
+                                <span v-if="cargandoArchivo"
+                                      class="spinner-grow spinner-grow-sm"
+                                      role="status"
+                                      aria-hidden="true"></span>
+                                <span v-if="cargandoArchivo" class="sr-only">Cargando...</span>
+                                <span v-if="!cargandoArchivo"><i class="fas fa-file-upload"></i> Subir archivo</span>
+                            </button>
+                        </div>
+
+                        <div class="alert alert-danger" role="alert" v-if="mensaje">
+                            {{mensaje}}
+                        </div>
+
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="row" v-if="selectEstado!='' && selectCiudad!=''">
+            <div class="col-lg-12 mt-4"
+                 v-if="cierres.length>0">
+                <div>
+                    <div class="card">
+                        <div class="card-body">
+                            <table class="table table-sm table-striped table-hover mb-4">
+                                <thead>
+                                    <tr>
+                                        <th>#</th>
+                                        <th>Nombre</th>
+                                        <th></th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr v-for="(cierre,index) in cierres" :key="cierre.guid">
+                                        <td>{{index+1}}</td>
+                                        <td>
+                                            {{cierre.nombre}}
+                                        </td>
+                                        <td>
+                                            <a :href="'ArchivoCierreKon/'+cierre.guid" target="_blank"><i class="fas fa-file-pdf"></i></a>
+                                        </td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-lg-12 mt-4"
+                 v-else>
+                <div>
+                    <div class="card border-danger">
+                        <div class="card-body">
+                            <i class="fas fa-times text-danger"></i> Sin documento de cierre
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </form>
+</div>
+
+@section Scripts  {
+    <script type="text/javascript">
+        var app = new Vue({
+            el: '#app',
+            data() {
+                return {
+                    generales: false,
+                    selectEstado: '',
+                    selectCiudad: '',
+                    cargandoArchivo: false,
+                    estados: null,
+                    ciudades: null,
+                    cierres: [],
+                    files: new FormData(),
+                    mensaje: ''
+                }
+            },
+            mounted() {
+                this.estadosRepCierre();
+            },
+            methods: {
+                fileChange(fileList) {
+                    this.files = new FormData();
+                    this.files.append("file", fileList[0], fileList[0].name);
+                },
+                estadosRepCierre() {
+                    this.buscando = true;
+                    apiClient
+                        .get('/impresoras/GetEstadosRepCierre')
+                        .then(response => {
+                            this.estados = response.data;
+                            this.buscando = false;
+                        })
+                        .catch(error => {
+                            //console.log(error);
+                            this.buscando = false;
+                        });
+                },
+                busquedaEstadoRep(e) {
+                    //console.log(e.target.value);
+                    this.buscando = true;
+                    apiClient
+                        .get('/impresoras/BusquedaRetiroEstado/' + e.target.value)
+                        .then(response => {
+                            this.ciudades = response.data;
+                            this.selectCiudad = '';
+                            this.buscando = false;
+                        })
+                        .catch(error => {
+                            //console.log(error);
+                            this.buscando = false;
+                        });
+                },
+                cierreCiudad(e) {
+                    if (e.target.value != '') {
+                        //console.log('asdqwe');
+                        this.buscando = true;
+                        apiClient
+                            .get('/impresoras/CierresPorCiudad/' + e.target.value)
+                            .then(response => {
+                                this.cierres = response.data;
+                                this.buscando = false;
+                            })
+                            .catch(error => {
+                                //console.log(error);
+                                this.buscando = false;
+                            });
+                    }
+                },
+                cierreCiudadUpload(e) {
+                    //console.log('asdqwe');
+                    this.buscando = true;
+                    apiClient
+                        .get('/impresoras/CierresPorCiudad/' + e)
+                        .then(response => {
+                            this.cierres = response.data;
+                            this.buscando = false;
+                        })
+                        .catch(error => {
+                            //console.log(error);
+                            this.buscando = false;
+                        });
+                },
+                upload() {
+                    this.files.set('ciudad', this.selectCiudad);
+                    const files = this.files;
+                    this.cargandoArchivo = true;
+                    this.mensaje = '';
+                    apiClientPost.post(`/ImpresorasKonika/CierreArchivoPDF`, files)
+                        .then(response => {
+                            this.cargandoArchivo = false;
+                            console.log(this.selectCiudad);
+                            this.cierreCiudadUpload(this.selectCiudad);
+                            //this.guid = response.data;
+                            //window.location.reload();
+                        }).catch(error => {
+                            console.log(error);
+                            this.mensaje = error;
+                            this.cargandoArchivo = false;
+                        });
+                }
+            }
+        });
+    </script>
+}

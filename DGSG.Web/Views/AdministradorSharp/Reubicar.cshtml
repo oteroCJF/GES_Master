@@ -1,0 +1,290 @@
+﻿
+@{
+    ViewData["Title"] = "Reubicar";
+    Layout = "~/Views/Shared/_Layout_AdministradorSharp.cshtml";
+}
+
+<div id="app">
+    <div class="row">
+        <div class="col-12">
+            <input class="form-control"
+                   placeholder="Buscar serie"
+                   v-on:keyup.enter="buscarSerie($event)"
+                   type="text" />
+        </div>
+    </div>
+
+    <div class="row" v-if="cargado">
+        <div class="col-12 text-center">
+            <i class="fas fa-spinner fa-spin fa-6x"></i>
+        </div>
+    </div>
+
+    <div class="row mt-4" v-if="!cargado && impresoraS.marca">
+        <div class="col-12">
+            <div class="card">
+                <div class="card-header">
+                    <i class="fas fa-print"></i><b> {{impresoraS.serie}}</b>
+                </div>
+                <div class="card-body">
+                    <div class="row">
+                        <div class="col-4">
+                            <h4>Marca</h4>
+                            <p>{{impresoraS.marca}}</p>
+                        </div>
+                        <div class="col-4">
+                            <h4>Modelo</h4>
+                            <p>{{impresoraS.modelo}}</p>
+
+                        </div>
+                        <div class="col-4">
+                            <h4>Serie</h4>
+                            <p>{{impresoraS.serie}}</p>
+                        </div>
+                    </div>
+
+                    <div class="row">
+                        <div class="col-4">
+                            <h4>ID Inmueble</h4>
+                            <p>{{impresoraS.idInmueble}}</p>
+                        </div>
+                        <div class="col-4">
+                            <h4>Inmueble</h4>
+                            <p>{{impresoraS.inmueble}}</p>
+                        </div>
+                        <div class="col-4">
+                            <h4>Órgano</h4>
+                            <p>{{impresoraS.organo}}</p>
+                        </div>
+                    </div>
+
+                    <div class="row">
+                        <div class="col-4">
+                            <h4>Estado</h4>
+                            <p>{{impresoraS.estado}}</p>
+                        </div>
+                        <div class="col-4">
+                            <h4>Ciudad</h4>
+                            <p>{{impresoraS.ciudad}}</p>
+                        </div>
+                        <div class="col-4">
+                            <h4>Dirección</h4>
+                            <p>{{impresoraS.domicilio}}</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+    </div>
+
+    <div class="row mt-2" v-if="!cargado && impresoraS.listaReubicaciones">
+        <div class="col-12">
+            <h5><i class="fas fa-dolly"></i> Reubicaciones</h5>
+        </div>
+    </div>
+
+    <div class="row mt-2" v-if="!cargado && impresoraS.listaReubicaciones">
+        <table class="table table-sm table-bordered table-hover">
+            <thead class="thead-dark">
+                <tr>
+                    <th>Id inmueble</th>
+                    <th>Estado</th>
+                    <th>Ciudad</th>
+                    <th>Organo</th>
+                    <th>Usuario reubicación</th>
+                    <th>Fecha reubicación</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr v-for="item in impresoraS.listaReubicaciones">
+                    <td>{{item.fcIDInmueble}}</td>
+                    <td>{{item.fcEstado}}</td>
+                    <td>{{item.fcCiudad}}</td>
+                    <td>{{item.fcOrgano}}</td>
+                    <td>{{item.fcUsuarioRegistroGuardado}}</td>
+                    <td>{{fechaMoment(item.fdRegistroGuardado)}} - <i>{{fechaHaceMoment(item.fdRegistroGuardado)}}</i></td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+
+    <div class="row mt-2" v-if="!cargado && impresoraS.marca">
+        <div class="col-12">
+            <h5><i class="fas fa-dolly"></i> Reubicar</h5>
+        </div>
+    </div>
+    <div class="row mt-2" v-if="!cargado && impresoraS.marca">
+        <div class="col-3">
+            <label>ID Inmueble</label>
+            <input class="form-control"
+                   v-on:keyup.enter="getInmueble($event)"
+                   placeholder="Buscar" />
+        </div>
+        <div class="col-3">
+            <label>Estado</label>
+            <input type="text"
+                   readonly
+                   v-model="inmueble.estado"
+                   class="form-control" />
+        </div>
+        <div class="col-3">
+            <label>Ciudad</label>
+            <select class="form-control" v-model="selectCiudad">
+                <option value="" disabled selected>Seleccionar</option>
+                <option v-for="ciudad in inmueble.listaCiudades"
+                        :value="ciudad.value"
+                        :id="ciudad.value">
+                    {{ciudad.text}}
+                </option>
+            </select>
+        </div>
+        <div class="col-3">
+            <label>Organo</label>
+            <input class="form-control" v-model="textOrgano" />
+        </div>
+    </div>
+
+    <div class="row mt-2" v-if="!cargado && impresoraS.marca">
+        <div class="col-3">
+            <label>Reporte</label>
+            <input type="text"
+                   v-model="textReporte"
+                   class="form-control" />
+        </div>
+        <div class="col-3"></div>
+        <div class="col-3"></div>
+        <div class="col-3"></div>
+
+        <button class="btn btn-primary mt-3 mb-2 mr-2"
+                :disabled="selectCiudad==''"
+                v-on:click="reubicarSharp()">
+            <i class="fas fa-dolly"></i> Reubicar
+        </button>
+    </div>
+
+</div>
+
+@section Scripts  {
+    <script type="text/javascript">
+        Vue.use(Toasted, {
+            iconPack: 'fontawesome',
+            position: 'bottom-right',
+            duration: 3000
+        });
+
+        moment.locale("es-us");
+
+        var vm = new Vue({
+            el: '#app',
+            data: {
+                impresoraS: {
+                    listaReubicaciones: null,
+                    marca: null
+                },
+                cargado: false,
+                inmueble: {
+                    estado: null
+                },
+                selectCiudad: '',
+                textOrgano: '',
+                mensaje: '',
+                textReporte: ''
+            },
+            mounted() {
+            },
+            computed: {
+            },
+            methods: {
+                buscarSerie(event) {
+                    this.cargado = true;
+                    var self = this;
+                    apiClient
+                        .get('/ImpresorasSharp/BusquedaSerieReubicacion', {
+                            params: { serie: event.target.value }
+                        })
+                        .then(response => {
+                            console.log(response);
+                            if (response.status == 204) {
+                                this.mensajeToast(2, 'No se encontró', self);
+                            }
+                            else
+                                this.impresoraS = response.data;
+                            this.cargado = false;
+                            //console.log(this.dataApi);
+                        })
+                        .catch(error => {
+                            this.cargado = false;
+                            console.log(error);
+                        });
+                },
+                getInmueble(idt) {
+                    //console.log(idt.target.value);
+                    var self = this;
+                    apiClient.get(`/ImpresorasSharp/infoInmuebleSharpID`, {
+                        params: { id: idt.target.value }
+                    })
+                        .then(response => {
+                            //console.log(response);
+                            if (!response.data)
+                                this.mensajeToast(2, 'no encontrado', self);
+                            this.inmueble = response.data;
+                        }).catch(error => {
+                            this.mensaje = error.response.data;
+                            this.mensajeToast(2, error.response.data, self);
+                        });
+                },
+                reubicarSharp() {
+                    var self = this;
+                    apiClient.post(`/ImpresorasSharp/ReubicarSharp`, {
+                        fkInventario: this.impresoraS.id,
+                        idInmueble: this.inmueble.fnIDTEL,
+                        estado: this.inmueble.estado,
+                        idCiudad: this.selectCiudad,
+                        circuito: this.inmueble.circuito,
+                        organo: this.textOrgano,
+                        reporte: this.textReporte
+                    })
+                        .then(response => {
+                            console.log(response);
+                            this.mensajeToast(1, response.data, self);
+                            this.inmueble.estado = null;
+                            this.impresoraS = {
+                                marca: null,
+                                listaReubicaciones: null
+                            };
+                            this.inmueble = {
+                                estado: null
+                            };
+                        }).catch(error => {
+                            this.mensaje = error.response.data;
+                            this.mensajeToast(2, error.response.data, self);
+                        });
+                },
+                mensajeToast(tipo, mensaje, t) {
+                    if (tipo == 1)
+                        t.$toasted.success(mensaje, {
+                            icon: {
+                                name: 'check'
+                            }
+                        });
+                    else
+                        t.$toasted.error(mensaje, {
+                            icon: {
+                                name: 'times'
+                            }
+                        });
+                },
+                fechaMoment: function (fecha) {
+                    return moment(fecha).format('LLLL');
+
+                },
+                fechaHaceMoment: function (fecha) {
+                    return moment(fecha).fromNow();
+                }
+            }
+        });
+
+
+    </script>
+}

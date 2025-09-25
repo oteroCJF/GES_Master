@@ -1,0 +1,226 @@
+﻿
+@{
+    ViewData["Title"] = "ResguardoBaja";
+    Layout = "~/Views/Shared/_Layout_Administrador.cshtml";
+}
+
+    <div id="app">
+
+        <h2><i class="fas fa-caret-down"></i> Baja resguardo</h2>
+
+        <form v-on:submit.prevent>
+            <div class="form-row">
+                <div class="form-group col-md-4">
+                    <input class="form-control"
+                           v-model.number="datos.numResguardo"
+                           placeholder="# resguardo"
+                           id="textResguardo"
+                           v-on:keyup.enter="getInfoResguardo(datos.numResguardo)"
+                           type="number" />
+                </div>
+                <div class="form-group col-md-4">
+                    <select class="form-control" v-model="datos.selectMotivo">
+                        <option value="null" disabled>Motivo</option>
+                        <option v-for="m in motivos"
+                                :value="m.pkMotivo"
+                                :id="m.pkMotivo">
+                            {{m.fcNombre}}
+                        </option>
+                    </select>
+                </div>
+                <div class="form-group col-md-4">
+                    <input class="form-control"
+                           v-model.number="datos.numReporte"
+                           placeholder="# reporte"
+                           id="textResguardo"
+                           type="number" />
+                </div>
+            </div>
+
+            <div class="form-row">
+                <div class="form-group col-md-12">
+                    <div v-if="infoResguardo" class="card">
+                        <h5 class="card-header"><i class="fas fa-search"></i>#{{infoResguardo.id}} - {{infoResguardo.nombreCompleto}}</h5>
+                        <div class="card-body">
+                            <h5 class="card-title text-muted">{{infoResguardo.puesto}}</h5>
+                            @*<h6 class="card-subtitle mb-2 text-muted"></h6>*@
+
+                            <div class="container">
+                                <div class="row">
+                                    <div class="col-4"><label>Perfil</label></div>
+                                    <div class="col-8">{{infoResguardo.perfil}}</div>
+                                </div>
+                                <div class="row">
+                                    <div class="col-4"><label>Inmueble</label></div>
+                                    <div class="col-8">{{infoResguardo.nombreInmueble}}</div>
+                                </div>
+                                <div class="row">
+                                    <div class="col-4"><label>Numero expediente</label></div>
+                                    <div class="col-8">{{infoResguardo.numeroExpediente}}</div>
+                                </div>
+                                <div class="row">
+                                    <div class="col-4"><label>IMEI</label></div>
+                                    <div class="col-8">{{infoResguardo.imei}}</div>
+                                </div>
+                                <div class="row">
+                                    <div class="col-4"><label>Numero de linea</label></div>
+                                    <div class="col-8">{{infoResguardo.numeroLinea}}</div>
+                                </div>
+                                <div class="row">
+                                    <div class="col-4"><label>Fecha resguardo</label></div>
+                                    <div class="col-8">{{fechaMoment(infoResguardo.fechaResguardo)}} <i>({{fechaHaceMoment(infoResguardo.fechaResguardo)}})</i></div>
+                                </div>
+                            </div>
+                            <a href="#"
+                               v-on:click="infoResguardo=null"
+                               class="btn btn-sm btn-danger"><i class="fas fa-times"></i>Quitar</a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <button :disabled="infoResguardo==null || datos.selectMotivo==null"
+                    type="submit"
+                    v-confirm="{ok: bajaResguardo, cancel: cancelar, message: 'Baja de resguardo?'}"
+                    class="btn btn-danger">
+                <i class="fas fa-caret-down"></i> Baja
+            </button>
+        </form>
+    </div>
+
+@section Scripts  {
+    <script type="text/javascript">
+        moment.locale("es-us");
+
+        Vue.use(Toasted, {
+            iconPack: 'fontawesome',
+            position: 'bottom-right',
+            duration: 3000,
+            keepOnHover: true
+        });
+
+        Vue.use(VuejsDialog.main.default, {
+            html: true,
+            okText: 'OK',
+            cancelText: 'Cancelar',
+            animation: 'zoom'
+        });
+
+        var app = new Vue({
+            el: '#app',
+            components: {},
+            data: {
+                buscando: false,
+                datos: {
+                    numResguardo: null,
+                    selectMotivo: null,
+                    numReporte:null
+                },
+                error: [],
+                motivos: [],
+                infoResguardo: null
+            },
+            mounted() {
+                this.getMotivos();
+            },
+            methods: {
+                getMotivos() {
+                    this.buscando = true;
+                    apiClient
+                        .get('/Administrador/GetMotivos/')
+                        .then(response => {
+                            //console.log(response.data);
+                            if (response.data == '')
+                                this.motivos = null
+                            else
+                                this.motivos = response.data;
+                            this.buscando = false;
+                        })
+                        .catch(error => {
+                            if (error.response) {
+                                console.log(error.response.data);
+                                this.mensajeToast(2, error.response.data, self);
+                            }
+                            else
+                                this.mensajeToast(2, error, self);
+                            this.buscando = false;
+                        });
+                },
+                getInfoResguardo(id) {
+                    this.buscando = true;
+                    var self = this;
+                    apiClient
+                        .get('/Administrador/GetInfoBajaResguardo', {
+                            params: { id: id }
+                        })
+                        .then(response => {
+                            if (response.data == '')
+                                this.infoResguardo = null;
+                            else
+                                this.infoResguardo = response.data;
+                            this.buscando = false;
+                        })
+                        .catch(error => {
+                            //console.log(error.response.data);
+                            if (error.response) {
+                                //console.log(error);
+                                this.mensajeToast(2, error.response.data, self);
+                            }
+                            else
+                                this.mensajeToast(2, error, self);
+                            this.buscando = false;
+                        });
+                },
+                bajaResguardo() {
+                    //console.log('baja');
+                    this.buscando = true;
+                    var self = this;
+                    apiClient
+                        .post('/Administrador/BajaResguardo', this.datos)
+                        .then(response => {
+                            //console.log(response);
+                            this.mensajeToast(1, 'Ok', self);
+
+                            this.datos.numResguardo = null;
+                            this.datos.selectMotivo = null;
+                            this.datos.numReporte = null;
+                            this.infoResguardo = null;
+
+                            this.buscando = false;
+                        })
+                        .catch(error => {
+                            if (error.response) {
+                                this.mensajeToast(2, error.response.data, self);
+                            }
+                            else
+                                this.mensajeToast(2, error, self);
+                            this.buscando = false;
+                        });
+                },
+                cancelar() {
+                    
+                },
+                fechaMoment: function (fecha) {
+                    return moment(fecha, "YYYY-MM-DD").format('dddd, D MMMM YYYY');
+                },
+                fechaHaceMoment: function (fecha) {
+                    return moment(fecha, "YYYY-MM-DD").fromNow();
+                },
+                mensajeToast(tipo, mensaje, t) {
+                    if (tipo == 1)
+                        t.$toasted.success(mensaje, {
+                            icon: {
+                                name: 'check'
+                            }
+                        });
+                    else
+                        t.$toasted.error(mensaje, {
+                            icon: {
+                                name: 'times'
+                            }
+                        });
+                }
+            }
+        });
+    </script>
+}

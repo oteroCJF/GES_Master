@@ -1,0 +1,312 @@
+﻿@using DGSG.Web.Models.Views.Administrador
+@using Microsoft.AspNetCore.Html
+
+
+@{
+    ViewData["Title"] = "Verificar";
+    Layout = "~/Views/Shared/_Layout_Administrador.cshtml";
+}
+
+@model VerificarViewModel
+
+<h2><i class="fas fa-search"></i> Verificar</h2>
+
+<form method="post">
+    <div class="form-row">
+        <div class="col">
+            <label for="inpuId">Número de resguardo</label>
+            <textarea class="form-control" rows="5" id="inpuId" asp-for="NumId"></textarea>
+        </div>
+        <div class="col">
+            @*<input type="text" class="form-control" placeholder="First name">*@
+            <label for="inputNum">Número de expediente</label>
+            <textarea class="form-control" rows="5" id="inputNum" asp-for="NumExp"></textarea>
+        </div>
+        <div class="col">
+            @*<input type="text" class="form-control" placeholder="Last name">*@
+            <label for="inputEMEI">IMEI</label>
+            <textarea class="form-control" rows="5" id="inputEMEI" asp-for="NumIMEI"></textarea>
+        </div>
+        <div class="col">
+            @*<input type="text" class="form-control" placeholder="Last name">*@
+            <label for="inputSIM">Número de línea</label>
+            <textarea class="form-control" rows="5" id="inputSIM" asp-for="NumCel"></textarea>
+        </div>
+    </div>
+    <div class="form-row">
+        <div class="col-sm-10 mt-3">
+            <button type="submit"
+                    class="btn btn-primary"
+                    asp-controller="Administrador"
+                    asp-action="Verificar">
+                <i class="fas fa-search"></i> Buscar
+            </button>
+        </div>
+    </div>
+</form>
+
+<div class="row mt-4">
+    <div class="col">
+        @{
+            if (ViewData["consultaR"] != null)
+            {
+                @Utilerias.RenderContextAsInput(Html, ViewData["consultaR"])
+
+                <div id="myElement">
+                    <p-accordion v-for="resguardo in datos" :key="resguardo.id">
+                        <p-accordiontab :header="resguardo.Id+' - '+resguardo.NombreCompleto">
+                            <dl class="row">
+                                <dt class="col-sm-2">
+                                    Nombre Completo
+                                </dt>
+                                <dd class="col-sm-4">
+                                    {{resguardo.NombreCompleto}}
+                                </dd>
+                                <dt class="col-sm-2">
+                                    Adscripción
+                                </dt>
+                                <dd class="col-sm-4">
+                                    {{resguardo.Adscripcion}}
+                                </dd>
+                            </dl>
+                            <dl class="row">
+                                <dt class="col-sm-2">
+                                    Puesto
+                                </dt>
+                                <dd class="col-sm-4">
+                                    {{resguardo.Puesto}}
+                                </dd>
+                                <dt class="col-sm-2">
+                                    Numero de expediente
+                                </dt>
+                                <dd class="col-sm-4">
+                                    {{resguardo.NumeroExpediente}}
+                                </dd>
+                            </dl>
+                            <dl class="row">
+                                <dt class="col-sm-2">
+                                    Perfil
+                                </dt>
+                                <dd class="col-sm-4">
+                                    {{resguardo.Perfil}}
+                                </dd>
+                                <dt class="col-sm-2">
+                                    Clave
+                                </dt>
+                                <dd class="col-sm-4">
+                                    {{resguardo.Clave}}
+                                </dd>
+                            </dl>
+                            <dl class="row">
+                                <dt class="col-sm-2">
+                                    Nombre de Inmueble
+                                </dt>
+                                <dd class="col-sm-4">
+                                    {{resguardo.NombreInmueble}}
+                                </dd>
+                                <dt class="col-sm-2">
+                                    Dirección Inmueble
+                                </dt>
+                                <dd class="col-sm-4">
+                                    {{resguardo.DireccionInmueble}}
+                                </dd>
+                            </dl>
+                            <dl class="row">
+                                <dt class="col-sm-2" v-if="resguardo.FechaResguardo">
+                                    MDM
+                                </dt>
+                                <dd class="col-sm-4" v-if="resguardo.FechaResguardo">
+                                    <i v-if="resguardo.MDM" class="fas fa-check text-primary"></i>
+                                    <i v-else class="fas fa-times text-danger"></i>
+                                </dd>
+                                <dt class="col-sm-2">
+                                    IMEI
+                                </dt>
+                                <dd class="col-sm-4">
+                                    {{resguardo.IMEI}}
+                                </dd>
+                            </dl>
+                            <dl class="row">
+                                <dt class="col-sm-2">
+                                    Numero de Linea
+                                </dt>
+                                <dd class="col-sm-4">
+                                    {{resguardo.NumeroLinea}}
+                                </dd>
+                                <dt class="col-sm-2">
+                                    Implementación
+                                </dt>
+                                <dd class="col-sm-4">
+                                    <i v-if="resguardo.Implementacion" class="fas fa-check text-primary"></i>
+                                    <i v-else class="fas fa-times text-danger"></i>
+                                </dd>
+                            </dl>
+
+                            <dl class="row" v-if="resguardo.FechaResguardo || resguardo.FechaBaja">
+                                <dt class="col-sm-2">
+                                    Fecha Resguardo
+                                </dt>
+                                <dd class="col-sm-4">
+                                    <texto :title="fechaHaceMoment(resguardo.FechaResguardo)">
+                                        {{fechaMoment(resguardo.FechaResguardo)}}
+                                    </texto>
+                                </dd>
+                                <dt v-if="resguardo.FechaBaja" class="col-sm-2">
+                                    Fecha Baja
+                                </dt>
+                                <dd v-if="resguardo.FechaBaja" class="col-sm-4">
+                                    <texto :title="fechaHaceMoment(resguardo.FechaBaja)">
+                                        {{fechaMoment(resguardo.FechaBaja)}}
+                                    </texto>
+                                </dd>
+
+                            </dl>
+                            <dl class="row">
+                                <dt class="col-sm-2">
+                                    Fecha Carga
+                                </dt>
+                                <dd class="col-sm-4">
+                                    <texto :title="fechaHaceMoment(resguardo.FechaCarga)">
+                                        {{fechaMoment(resguardo.FechaCarga)}} <i>({{fechaHaceMoment(resguardo.FechaCarga)}})</i>
+                                    </texto>
+                                </dd>
+                                <dt class="col-sm-2" v-if="resguardo.FechaResguardo">
+                                    Cambio SIM
+                                </dt>
+                                <dd class="col-sm-4" v-if="resguardo.FechaResguardo">
+                                    <i v-if="resguardo.CambioSIM" class="fas fa-check text-primary"></i>
+                                    <i v-else class="fas fa-times text-danger"></i>
+                                </dd>
+                            </dl>
+                            <dl class="row" v-if="resguardo.GuidArchivo">
+                                <dt class="col-sm-2">
+                                    Archivo
+                                </dt>
+                                <dd class="col-sm-4">
+                                    <a v-if="resguardo.GuidArchivo"
+                                       :href="'/GES/Resguardo/Generarpdf/'+resguardo.Id+'/1'"
+                                       target="_blank"
+                                       class="btn btn-info">
+                                        <i class="fas fa-file-download"></i> Descargar resguardo
+                                    </a>
+                                </dd>
+
+                                <dt class="col-sm-2" v-if="resguardo.docAlta">
+                                    Resguardo alta escaneado
+                                </dt>
+                                <dd class="col-sm-4" v-if="resguardo.docAlta">
+                                    <a :href="'/GES/Resguardo/Archivo/'+resguardo.docAlta"
+                                       target="_blank"
+                                       class="btn btn-info">
+                                        <i class="fas fa-file-download"></i> Resguardo alta escaneado
+                                    </a>
+                                </dd>
+                            </dl>
+
+                            <dl class="row" v-if="resguardo.docBaja">
+                                <dt class="col-sm-2">
+                                    Resguardo baja escaneado
+                                </dt>
+                                <dd class="col-sm-4">
+                                    <a v-if="resguardo.docBaja"
+                                       :href="'/GES/Resguardo/ArchivoBaja/'+resguardo.docBaja"
+                                       target="_blank"
+                                       class="btn btn-info">
+                                        <i class="fas fa-file-download"></i> Resguardo baja escaneado
+                                    </a>
+                                </dd>
+                            </dl>
+
+                            <div class="row">
+                                <div class="col">
+                                    @*<a v-if="resguardo.FechaResguardo"
+                   href="/"
+                   class="btn btn-primary">
+                    <i class="fas fa-file-alt"></i> Resguardo
+                </a>
+                <a v-if="resguardo.FechaResguardo && resguardo.GuidArchivo"
+                   href="/"
+                   class="btn btn-primary">
+                    <i class="fas fa-file-pdf"></i> Documento escaneado
+                </a>*@
+                                    <a v-if="!resguardo.FechaResguardo"
+                                       asp-controller="Administrador"
+                                       asp-action="ResguardoCambio"
+                                       class="btn btn-info">
+                                        <i class="fas fa-edit"></i> Editar
+                                    </a>
+                                </div>
+                            </div>
+                        </p-accordiontab>
+                    </p-accordion>
+                    @*{{datos}}*@
+                </div>
+            }
+        }
+    </div>
+</div>
+
+@*@{
+        HtmlString myObj = null;
+        if (ViewData["consultaR"] != null)
+        {
+            //  myObj = (HtmlString)Html.Raw(((ContentResult)ViewData["consultaR"]).Content);
+        }
+    }*@
+@section Scripts  {
+    <script type="text/javascript">
+        (function () {
+            //window.obj = JSON.parse(myObj);
+
+            var vueData = getVueJsModel();
+            console.log(vueData);
+
+            applyData(vueData);
+
+        })();
+
+        function getVueJsModel() {
+            if (document.getElementById("_vueElement").value != null) {
+                var base64String = document.getElementById("_vueElement").value;
+                var jsonString = b64DecodeUnicode(base64String);
+                return JSON.parse(jsonString);
+            }
+        }
+
+        function b64DecodeUnicode(str) {
+            return decodeURIComponent(Array.prototype.map.call(atob(str), function (c) {
+                return '%' + ('00' + c.charCodeAt(0).toString(16)).slice(-2)
+            }).join(''))
+        }
+
+        //$(document).ready(function () {
+        //    //    var vueData = getVueJsModel();
+        //    //    applyData(vueData);
+        //});
+
+        function applyData(model) {
+
+            moment.locale("es-us");
+
+            var myElement = new Vue({
+                el: '#myElement',
+                components: {
+                    'p-accordion': accordion,
+                    'p-accordiontab': accordiontab
+                },
+                data: {
+                    datos: model
+                },
+                methods: {
+                    fechaMoment: function (fecha) {
+                        return moment(fecha).format('LLLL');
+
+                    },
+                    fechaHaceMoment: function (fecha) {
+                        return moment(fecha).fromNow();
+                    }
+                }
+            });
+        }
+    </script>
+}

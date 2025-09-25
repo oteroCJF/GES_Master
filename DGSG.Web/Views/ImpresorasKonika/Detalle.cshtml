@@ -1,0 +1,414 @@
+﻿@model DGSG.Core.ViewModel.ImpresorasKonika.ImpresoraRetiro
+@{
+    ViewData["Title"] = "Detalle";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+<h1><i class="fas fa-print"></i> #@Model.Id</h1>
+
+<dl class="row">
+    <dt class="col-sm-2">
+        @Html.Label("1", "Tipo")
+    </dt>
+    <dd class="col-sm-10">
+        @Html.DisplayFor(model => model.Tipo)
+    </dd>
+    <dt class="col-sm-2">
+        @Html.DisplayNameFor(model => model.Modelo)
+    </dt>
+    <dd class="col-sm-10">
+        @Html.DisplayFor(model => model.Modelo)
+    </dd>
+    <dt class="col-sm-2">
+        @Html.DisplayNameFor(model => model.Serie)
+    </dt>
+    <dd class="col-sm-10">
+        @Html.DisplayFor(model => model.Serie)
+    </dd>
+    <dt class="col-sm-2">
+        @Html.DisplayNameFor(model => model.Inmueble)
+    </dt>
+    <dd class="col-sm-10">
+        @Html.DisplayFor(model => model.Inmueble)
+    </dd>
+    <dt class="col-sm-2">
+        @Html.DisplayNameFor(model => model.Domicilio)
+    </dt>
+    <dd class="col-sm-10">
+        @Html.DisplayFor(model => model.Domicilio)
+    </dd>
+    <dt class="col-sm-2">
+        @Html.DisplayNameFor(model => model.Colonia)
+    </dt>
+    <dd class="col-sm-10">
+        @Html.DisplayFor(model => model.Colonia)
+    </dd>
+    <dt class="col-sm-2">
+        @Html.Label("1", "Codigo postal")
+    </dt>
+    <dd class="col-sm-10">
+        @Html.DisplayFor(model => model.CodigoPostal)
+    </dd>
+    <dt class="col-sm-2">
+        @Html.DisplayNameFor(model => model.Ciudad)
+    </dt>
+    <dd class="col-sm-10">
+        @Html.DisplayFor(model => model.Ciudad)
+    </dd>
+    <dt class="col-sm-2">
+        @Html.DisplayNameFor(model => model.Estado)
+    </dt>
+    <dd class="col-sm-10">
+        @Html.DisplayFor(model => model.Estado)
+    </dd>
+</dl>
+
+
+@if (Model.FechaLiberacionEquipo != null)
+{
+
+    <div class="card border-primary mb-3">
+        <div class="card-body">
+            <div class="row">
+                <div class="col">
+                    <table class="table table-hover table-sm">
+                        <thead>
+                            <tr>
+                                <th>Fecha de liberación</th>
+                                <th>Usuario</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td>@Html.DisplayFor(model => model.FechaLiberacionEquipo)</td>
+                                <td>@Html.DisplayFor(model => model.UsuarioRetiro)</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+}
+
+<div id="app">
+    <form method="POST" enctype="multipart/form-data">
+
+        @if (Model.FechaLiberacionEquipo == null)
+        {
+            <div class="alert alert-danger" role="alert">
+                <i class="fas fa-info-circle"></i> Verificar que la información este correcta. Corregir en el botón Editar.
+            </div>
+            <div class="row mb-5">
+                <div class="col">
+                    <button class="btn btn-primary"
+                            asp-action="Editar"
+                            asp-route-id="@Model.Id"
+                            asp-controller="ImpresorasKonika">
+
+                        <i class="fas fa-edit"></i> Editar
+                    </button>
+                </div>
+            </div>
+
+        }
+
+
+
+        @if (Model.FechaResguardo == null && Model.FechaLiberacionEquipo != null)
+        {
+            <div class="row">
+                <div class="col">
+                    <h3><i class="fas fa-clipboard-check"></i>CheckList</h3>
+                    <div class="form-check">
+                        <input class="form-check-input"
+                               id="checkbox1"
+                               asp-for="@Model.Contadores">
+                        <label class="form-check-label" for="checkbox1">
+                            Toma de contadores
+                        </label>
+                    </div>
+                    <div class="form-check">
+                        <input class="form-check-input"
+                               id="checkbox2"
+                               asp-for="@Model.Borrado">
+                        <label class="form-check-label" for="checkbox2">
+                            Borrado / Bloqueo de equipo
+                        </label>
+                    </div>
+                    <div class="form-check">
+                        <input class="form-check-input"
+                               id="checkbox3"
+                               asp-for="@Model.RetiroPapel">
+                        <label class="form-check-label" for="checkbox3">
+                            Retiro de papel
+                        </label>
+                    </div>
+                    <div class="form-check">
+                        <input class="form-check-input"
+                               id="checkbox4"
+                               asp-for="@Model.RetiroCableDatos">
+                        <label class="form-check-label" for="checkbox4">
+                            Retiro de cable de datos
+                        </label>
+                    </div>
+                </div>                
+            </div>
+            <div class="row">
+                <div class="col">
+                    <div class="form-group">
+                        <label for="textAreaObservaciones">Observaciones</label>
+                        <textarea asp-for="@Model.Observaciones"
+                                  id="textAreaObservaciones"
+                                  class="form-control"></textarea>
+                        <small class="form-text text-muted">Maximo 300 caracteres</small>
+                    </div>
+                </div>
+            </div>
+        }
+
+        @if (Model.FechaLiberacionEquipo == null)
+        {
+            <input type="submit" value="Liberar equipo"
+                   class="btn btn-primary"
+                   asp-controller="ImpresorasKonika"
+                   asp-action="LiberacionEquipo"
+                   asp-route-id="@Model.Id" />
+        }
+        @if (Model.FechaResguardo == null && Model.FechaLiberacionEquipo != null)
+        {
+            <div class="row mt-3">
+                <div class="col">
+                    <input type="submit" value="Generar baja operativa"
+                           class="btn btn-primary"
+                           onclick="return confirm('registrar?')"
+                           asp-controller="ImpresorasKonika"
+                           asp-action="GenerarBajaOperativa"
+                           asp-route-id="@Model.Id"
+                           asp-route-contadores="@Model.Contadores"
+                           asp-route-borrado="@Model.Borrado"
+                           asp-route-retiropapel="@Model.RetiroPapel"
+                           asp-route-retirocabledatos="@Model.RetiroCableDatos" />
+
+                    <a class="btn btn-info" href="/GES/ImpresorasKonika/Generarbajaoperativapdf/@Model.Id/2" target="_blank">
+                        <i class="fas fa-eye"></i> Vista previa baja operativa
+                    </a>
+                </div>
+            </div>
+            <div class="row">
+                <div class="col">
+                    @Html.ValidationSummary()
+                </div>
+            </div>
+            <br /><br /><br />
+        }
+        @if (Model.FechaDocBajaOperativa == null
+&& Model.FechaResguardo != null
+&& Model.FechaLiberacionEquipo != null)
+        {
+            <div class="card border-success">
+                <div class="card-header text-success">Baja operativa</div>
+                <div class="card-body">
+                    <div v-if="!archivoOk">
+                        <div class="form-group">
+                            <a class="btn btn-primary"
+                               href="/GES/ImpresorasKonika/Generarbajaoperativapdf/@Model.Id/1"
+                               target="_blank">
+                                <i class="fas fa-file-download"></i>
+                                Descargar baja operativa
+                            </a>
+                        </div>
+                        <form enctype="multipart/form-data">
+                            <div class="form-group">
+
+                                <label for="archivoPdf1">Subir archivo PDF</label>
+                                <input type="file" name="file"
+                                       class="form-control-file"
+                                       v-on:change="fileChange($event.target.files)">
+
+                                <div class="alert alert-info mt-2" role="alert">
+                                    <i class="fas fa-info-circle"></i> Escanear con calidad 600x600ppp
+                                </div>
+                            </div>
+                            <div class="form-group">
+                                <button class="btn btn-primary"
+                                        type="button"
+                                        @@click="upload(@Model.Id)"
+                                        :disabled="cargandoArchivo">
+                                    <span v-if="cargandoArchivo" class="spinner-grow spinner-grow-sm" role="status" aria-hidden="true"></span>
+                                    <span v-if="cargandoArchivo" class="sr-only">Cargando...</span>
+                                    <span v-if="!cargandoArchivo"><i class="fas fa-file-upload"></i> Subir archivo</span>
+                                </button>
+                                @*<input type="button"
+                                    value="Subir archivo"
+                                    class="btn btn-primary"
+                                    @@click="upload(@Model.Id)">*@
+                            </div>
+                        </form>
+                        <div class="alert alert-danger" role="alert" v-if="mensaje">
+                            {{mensaje}}
+                        </div>
+                    </div>
+                    <div v-if="archivoOk">
+                        <div class="form-group">
+                            <a class="btn btn-primary"
+                               v-bind:href="'/GES/ImpresorasKonika/ArchivoBajaOp/'+ guid"
+                               target="_blank">Descargar baja operativa escaneado</a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <br /><br /><br />
+        }
+
+        @if (@Model.FechaResguardo != null && @Model.FechaDocBajaOperativa != null)
+        {
+            <div class="card border-success mb-4">
+                <div class="card-header text-success">
+                    <i class="fas fa-caret-up text-success"></i>
+                    Baja operativa
+                </div>
+                <div class="card-body">
+                    <div class="form-group">
+                        <a class="btn btn-primary"
+                           href="/GES/ImpresorasKonika/ArchivoBajaOp/@Model.DocBajaOperativa"
+                           target="_blank">
+                            <i class="fas fa-file-download"></i>
+                            Descargar baja operativa
+                        </a>
+                    </div>
+                </div>
+            </div>
+        }
+
+        @if (@Model.FechaResguardo != null
+&& @Model.FechaDocBajaOperativa != null
+&& @Model.FechaArchivoGeneralKonika == null)
+        {
+            <div class="card border-success">
+                <div class="card-header text-success"><i class="fas fa-file-alt"></i> Subir documentación Konica</div>
+                <div class="card-body">
+                    <form enctype="multipart/form-data">
+                        <div class="form-group">
+
+                            <label for="archivoPdf1">Subir archivo PDF</label>
+                            <input type="file" name="file"
+                                   class="form-control-file"
+                                   v-on:change="fileChange($event.target.files)">
+                        </div>
+                        <div class="form-group">
+                            <button class="btn btn-primary"
+                                    type="button"
+                                    @@click="uploadDocKonika(@Model.Id)"
+                                    :disabled="cargandoArchivo">
+                                <span v-if="cargandoArchivo" class="spinner-grow spinner-grow-sm" role="status" aria-hidden="true"></span>
+                                <span v-if="cargandoArchivo" class="sr-only">Cargando...</span>
+                                <span v-if="!cargandoArchivo"><i class="fas fa-file-upload"></i> Subir archivo</span>
+                            </button>
+                            @*<input type="button"
+                                value="Subir archivo"
+                                class="btn btn-primary"
+                                @@click="upload(@Model.Id)">*@
+                        </div>
+                    </form>
+                    <div class="alert alert-danger" role="alert" v-if="mensajeKonika">
+                        {{mensajeKonika}}
+                    </div>
+
+                    <div v-if="archivoOk">
+                        <div class="form-group">
+                            <a class="btn btn-primary"
+                               v-bind:href="'/GES/ImpresorasKonika/ArchivoDocKonika/'+ guid"
+                               target="_blank">Descargar baja operativa escaneado</a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <br /><br /><br />
+        }
+
+        @if (@Model.FechaResguardo != null
+&& @Model.FechaDocBajaOperativa != null
+&& @Model.FechaArchivoGeneralKonika != null)
+        {
+            <div class="card border-success mb-4">
+                <div class="card-header text-success">
+                    <i class="fas fa-caret-up text-success"></i>
+                    Documentación Konica
+                </div>
+                <div class="card-body">
+                    <div class="form-group">
+                        <a class="btn btn-primary"
+                           href="/GES/ImpresorasKonika/ArchivoDocKon/@Model.ArchivoGeneralKonika"
+                           target="_blank">
+                            <i class="fas fa-file-download"></i>
+                            Descargar documentación
+                        </a>
+                    </div>
+                </div>
+            </div>
+            <br /><br />
+        }
+
+
+    </form>
+</div>
+
+@section Scripts  {
+    <script type="text/javascript">
+        var app = new Vue({
+            el: '#app',
+            data() {
+                return {
+                    generales: false,
+                    files: new FormData(),
+                    mensaje: '',
+                    mensajeKonika: '',
+                    archivoOk: false,
+                    guid: '',
+                    cargandoArchivo: false
+                }
+            },
+            mounted() {
+            },
+            methods: {
+                fileChange(fileList) {
+                    this.files = new FormData();
+                    this.files.append("file", fileList[0], fileList[0].name);
+                },
+                upload(id) {
+                    this.files.set('id', id);
+                    const files = this.files;
+                    this.cargandoArchivo = true;
+                    apiClientPost.post(`/ImpresorasKonika/SubirArchivoPDF`, files)
+                        .then(response => {
+                            this.archivoOk = true;
+                            this.cargandoArchivo = false;
+                            this.mensaje = '';
+                            this.guid = response.data;
+                            window.location.reload();
+                        }).catch(error => {
+                            this.mensaje = error.response.data;
+                            this.cargandoArchivo = false;
+                        });
+                },
+                uploadDocKonika(id) {
+                    this.files.set('id', id);
+                    const files = this.files;
+                    this.cargandoArchivo = true;
+                    apiClientPost.post(`/ImpresorasKonika/ArchivoDocKonika`, files)
+                        .then(response => {
+                            this.archivoOk = true;
+                            this.cargandoArchivo = false;
+                            this.mensajeKonika = '';
+                            this.guid = response.data;
+                            window.location.reload();
+                        }).catch(error => {
+                            this.mensajeKonika = error.response.data;
+                            this.cargandoArchivo = false;
+                        });
+                }
+            }
+        });
+    </script>
+}

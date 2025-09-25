@@ -1,0 +1,432 @@
+﻿@{
+    ViewData["Title"] = "ResguardoAgregar";
+    Layout = "~/Views/Shared/_Layout_Administrador.cshtml";
+}
+
+<h2><i class="fas fa-plus"></i> Agregar resguardo</h2>
+
+<div id="app">
+    <form v-on:submit.prevent>
+        <div class="form-row">
+            <div class="form-group col-md-4">
+                @*<label for="inputExpediente">Numero de expediente</label>*@
+                <input type="text"
+                       class="form-control"
+                       id="inputExpediente"
+                       placeholder="Número de expediente"
+                       autocomplete="off"
+                       v-on:keyup.enter="buscarEmpleado(textNumExpediente)"
+                       v-model.trim="textNumExpediente">
+            </div>
+            <div class="form-group col-md-4">
+                @*<label for="inputIMEI">IMEI</label>*@
+                <input type="text"
+                       class="form-control"
+                       id="inputIMEI"
+                       placeholder="IMEI"
+                       autocomplete="off"
+                       v-on:keyup.enter="buscarImei(textImei)"
+                       v-model.trim="textImei">
+            </div>
+
+            <div class="form-group col-md-4">
+                <input type="text"
+                       placeholder="Clave de inmueble"
+                       class="form-control"
+                       autocomplete="off"
+                       id="textInmueble"
+                       v-on:keyup.enter="buscarInmueble(textInmueble)"
+                       v-model.trim="textInmueble" />
+            </div>
+        </div>
+
+        @* resultado busqueda numero de expediente e imei*@
+        <div class="form-row">
+            <div class="form-group col-md-4">
+                <div v-if="datos.empleado" class="card">
+                    <h5 class="card-header"><i class="fas fa-search"></i> {{datos.empleado.nombre}} {{datos.empleado.paterno}} {{datos.empleado.materno}}</h5>
+                    <div class="card-body">
+                        <h5 class="card-title text-muted">{{datos.empleado.nom_puesto}}</h5>
+                        @*<h6 class="card-subtitle mb-2 text-muted"></h6>*@
+
+                        <div class="container">
+                            <div class="row">
+                                <div class="col-4"><label>Inicio nombramiento</label></div>
+                                <div class="col-8">{{fechaMoment(datos.empleado.fech_ini_nomb)}}</div>
+                            </div>
+                            <div class="row">
+                                <div class="col-4"><label>Fin nombramiento</label></div>
+                                <div class="col-8">{{fechaMoment(datos.empleado.fech_fin_nomb)}}</div>
+                            </div>
+                            <div class="row">
+                                <div class="col-4"><label>Tipo</label></div>
+                                <div class="col-8">{{datos.empleado.tpo_nomb}}</div>
+                            </div>
+                            <div class="row">
+                                <div class="col-4"><label>Status</label></div>
+                                <div class="col-8">{{datos.empleado.satusEmp}}</div>
+                            </div>
+                            <div class="row">
+                                <div class="col-4"><label>Adscripción</label></div>
+                                <div class="col-8">{{datos.empleado.adscripcion}}</div>
+                            </div>
+                        </div>
+                        <a href="#"
+                           v-on:click="datos.empleado=null"
+                           class="btn btn-sm btn-danger"><i class="fas fa-user-times"></i>Quitar</a>
+                    </div>
+                </div>
+            </div>
+            <div class="form-group col-md-4">
+                <div v-if="datos.imei" class="card">
+                    <h5 class="card-header">
+                        <i class="fas fa-search"></i> {{datos.imei.imei}}
+                    </h5>
+                    <div class="card-body">
+                        <div class="container">
+                            <div class="row">
+                                <div class="col-4">Marca</div>
+                                <div class="col-8">{{datos.imei.marca}}</div>
+                            </div>
+                            <div class="row">
+                                <div class="col-4">Modelo</div>
+                                <div class="col-8">{{datos.imei.modelo}}</div>
+                            </div>
+                            <div class="row">
+                                <div class="col-4">SIM</div>
+                                <div class="col-8">{{datos.imei.sim}}</div>
+                            </div>
+                            <div class="row">
+                                <div class="col-4">Número de linea</div>
+                                <div class="col-8">{{datos.imei.numeroDeLinea}}</div>
+                            </div>
+                        </div>
+                        <a href="#"
+                           v-on:click="datos.imei=null"
+                           class="btn btn-sm btn-danger">
+                            <i class="fas fa-times"></i>
+                            Quitar
+                        </a>
+                    </div>
+                </div>
+            </div>
+            <div class="form-group col-md-4">
+                <div v-if="datos.inmueble" class="card">
+                    <h5 class="card-header">
+                        <i class="fas fa-search"></i> {{datos.inmueble.nombre}}
+                    </h5>
+                    <div class="card-body">
+                        <div class="container">
+                            <div class="row">
+                                <div class="col-4">Clave</div>
+                                <div class="col-8">{{datos.inmueble.clave}}</div>
+                            </div>
+                            <div class="row">
+                                <div class="col-4">Dirección</div>
+                                <div class="col-8">{{datos.inmueble.direccion}}</div>
+                            </div>
+                        </div>
+                        <a href="#"
+                           v-on:click="datos.inmueble=null"
+                           class="btn btn-sm btn-danger">
+                            <i class="fas fa-times"></i>
+                            Quitar
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="form-row">
+            <div class="form-group col-md-4">
+                <select class="form-control"
+                        v-model="datos.perfilSeleccionado">
+                    <option value="null" disabled>Seleccionar perfil</option>
+                    <option v-for="p in perfil"
+                            :value="p.id"
+                            :id="p.id">
+                        {{p.nombre}}
+                    </option>
+                </select>
+            </div>
+
+            <div class="form-group col-md-4">
+                @*<label for="inputExpediente">Numero de expediente</label>*@
+                <input type="text"
+                       class="form-control"
+                       id="inputReporte"
+                       placeholder="Número de reporte"
+                       autocomplete="off"
+                       v-model.trim="datos.reporte">
+            </div>
+
+            <div class="form-group col-md-4">
+                <select class="form-control"
+                        v-model="datos.proyectoSeleccionado">
+                    <option value="null" disabled>Seleccionar proyecto</option>
+                    <option v-for="p in proyectos"
+                            :value="p.pkProyecto"
+                            :id="p.pkProyecto">
+                        {{p.fcProyecto}}
+                    </option>
+                </select>
+            </div>
+        </div>
+
+        <div class="form-row">
+            <div class="form-group col-md-4">
+                @*Contacto alterno*@
+                <input type="text"
+                       class="form-control"
+                       id="inputContactoAlterno"
+                       placeholder="Contacto alterno"
+                       autocomplete="off"
+                       v-model="datos.contactoAlt">
+            </div>
+
+            <div class="form-group col-md-4">
+                @*Fecha inicio pago
+                    <input type="text"
+                           class="form-control"
+                           id="inputFechaInicioPago"
+                           placeholder="Fecha inicio Pago"
+                           autocomplete="off"
+                           v-model="datos.fechaInicioPago">*@
+                Fecha inicio de pago
+                <p-calendar v-model="datos.fechaInicioPago"
+                            :showIcon="true"
+                            dateFormat="dd.mm.yy" />
+
+            </div>
+        </div>
+
+        <button :disabled="datos.empleado==null || datos.imei==null || datos.inmueble==null || datos.perfilSeleccionado==null"
+                type="submit"
+                v-confirm="{ok: agregarResguardo, cancel: cancelar, message: 'Agregar resguardo?'}"
+                class="btn btn-primary">
+            Agregar resguardo
+        </button>
+    </form>
+
+</div>
+
+@section Scripts  {
+    <script type="text/javascript">
+        moment.locale("es-us");
+
+        Vue.use(Toasted, {
+            iconPack: 'fontawesome',
+            position: 'bottom-right',
+            duration: 3000,
+            keepOnHover: true
+        });
+
+        Vue.use(VuejsDialog.main.default, {
+            html: true,
+            okText: 'OK',
+            cancelText: 'Cancelar',
+            animation: 'zoom'
+        });
+
+        var app = new Vue({
+            el: '#app',
+            components: {
+                'p-calendar': calendar
+            },
+            data: {
+                textNumExpediente: '',
+                textImei: '',
+                textInmueble: '',
+                buscando: false,
+                datos: {
+                    empleado: null,
+                    imei: null,
+                    perfilSeleccionado: null,
+                    proyectoSeleccionado: null,
+                    inmueble: null,
+                    reporte: null,
+                    fechaInicioPago: null,
+                    contactoAlt: null
+                },
+                perfil: [],
+                proyectos: [],
+                error: []
+            },
+            mounted() {
+                this.getPerfiles();
+                this.getProyectos();
+            },
+            methods: {
+                buscarEmpleado(emp) {
+                    this.buscando = true;
+                    var self = this;
+                    apiClient
+                        .get('/Administrador/EmpleadoPorExp/?exp=' + emp)
+                        .then(response => {
+                            //console.log(response.data);
+                            if (response.data == '') {
+                                this.datos.empleado = null
+                                this.mensajeToast(2, 'sin información', self);
+                            }
+                            else
+                                this.datos.empleado = response.data;
+                            this.buscando = false;
+                        })
+                        .catch(error => {
+                            if (error.response) {
+                                //console.log(error.response.data);
+                                this.mensajeToast(2, error.response.data, self);
+                                this.buscando = false;
+                            }
+                            else
+                                this.mensajeToast(2, error, self);
+                            this.buscando = false;
+                        });
+                },
+                buscarImei(imei) {
+                    //console.log(imei);
+                    this.buscando = true;
+                    var self = this;
+                    apiClient
+                        .get('/Administrador/BusquedaPorImei/?imei=' + imei)
+                        .then(response => {
+                            //console.log(response.data);
+                            if (response.data == '') {
+                                this.datos.imei = null
+                                this.mensajeToast(2, 'sin información', self);
+                            }
+                            else
+                                this.datos.imei = response.data;
+                            this.buscando = false;
+                        })
+                        .catch(error => {
+                            if (error.response) {
+                                //console.log(error.response.data);
+                                this.mensajeToast(2, error.response.data, self);
+                            }
+                            else
+                                this.mensajeToast(2, error, self);
+                            this.buscando = false;
+                        });
+                },
+                buscarInmueble(clave) {
+                    this.buscando = true;
+                    var self = this;
+                    apiClient
+                        .get('/Administrador/GetInfoInmueble/?clave=' + clave)
+                        .then(response => {
+                            if (response.data == '') {
+                                this.datos.inmueble = null
+                                this.mensajeToast(2, 'Sin información', self);
+                            }
+                            else
+                                this.datos.inmueble = response.data;
+                            this.buscando = false;
+                        })
+                        .catch(error => {
+                            if (error.response) {
+                                this.mensajeToast(2, error.response.data, self);
+                            }
+                            else
+                                this.mensajeToast(2, error, self);
+                            this.buscando = false;
+                        });
+                },
+                agregarResguardo() {
+                    console.log('agregarResguardo');
+                    this.buscando = true;
+                    var self = this;
+                    apiClient
+                        .post('/Administrador/AgregarResguardo', this.datos)
+                        .then(response => {
+                            //console.log(response);
+
+                            this.mensajeToast(1, 'OK: ' + response.data, self);
+                            this.datos.empleado = null;
+                            this.datos.imei = null;
+                            this.datos.perfilSeleccionado = null;
+                            this.datos.inmueble = null;
+
+                            this.buscando = false;
+                        })
+                        .catch(error => {
+                            if (error.response) {
+                                console.log(error.response.data);
+                                this.mensajeToast(2, error.response.data, self);
+                            }
+                            else
+                                this.mensajeToast(2, error, self);
+                            this.buscando = false;
+                        });
+                },
+                cancelar() { },
+                fechaMoment: function (fecha) {
+                    return moment(fecha, "DD-MM-YYYY").format('dddd, D MMMM YYYY');
+                },
+                fechaHaceMoment: function (fecha) {
+                    return moment(fecha, "DD-MM-YYYY").fromNow();
+                },
+                getPerfiles() {
+                    this.buscando = true;
+                    var self = this;
+                    apiClient
+                        .get('/Administrador/GetPerfiles/')
+                        .then(response => {
+                            //console.log(response.data);
+                            if (response.data == '')
+                                this.perfil = null
+                            else
+                                this.perfil = response.data;
+                            this.buscando = false;
+                        })
+                        .catch(error => {
+                            if (error.response) {
+                                console.log(error.response.data);
+                                this.mensajeToast(2, error.response.data, self);
+                            }
+                            else
+                                this.mensajeToast(2, error, self);
+                            this.buscando = false;
+                        });
+                },
+                getProyectos() {
+                    this.buscando = true;
+                    var self = this;
+                    apiClient
+                        .get('/Administrador/GetProyectos/')
+                        .then(response => {
+                            //console.log(response.data);
+                            if (response.data == '')
+                                this.proyectos = null
+                            else
+                                this.proyectos = response.data;
+                            this.buscando = false;
+                        })
+                        .catch(error => {
+                            if (error.response) {
+                                console.log(error.response.data);
+                                this.mensajeToast(2, error.response.data, self);
+                            }
+                            else
+                                this.mensajeToast(2, error, self);
+                            this.buscando = false;
+                        });
+                },
+                mensajeToast(tipo, mensaje, t) {
+                    if (tipo == 1)
+                        t.$toasted.success(mensaje, {
+                            icon: {
+                                name: 'check'
+                            }
+                        });
+                    else
+                        t.$toasted.error(mensaje, {
+                            icon: {
+                                name: 'times'
+                            }
+                        });
+                }
+            }
+        });
+    </script>
+}

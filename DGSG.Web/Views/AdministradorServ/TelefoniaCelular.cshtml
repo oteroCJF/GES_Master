@@ -1,0 +1,197 @@
+﻿
+@{
+    ViewData["Title"] = "TelefoniaCelular";
+    Layout = "~/Views/Shared/_Layout_AdministradorServ.cshtml";
+}
+<h1><i class="fas fa-chart-line"></i> Tablero de telefonía celular </h1>
+
+<div id="app">
+    <div class="row">
+        <div class="col-3">
+            <select class="form-control"
+                    v-model="perfilSelect"
+                    v-on:change="onChange($event)">
+                <option v-for="item in perfil"
+                        :value="item.value">
+                    {{item.item}}
+                </option>
+            </select>
+        </div>
+    </div>
+    <div class="row mt-1">
+        <div class="col">
+            <div class="card-group">
+                <div class="card">
+                    <div class="card-body">
+                        <h4 class="card-text">{{dataApi.cantCargados}}</h4>
+                        <p class="card-title">Total de resguardos cargados</p>
+                    </div>
+                </div>
+
+                <div class="card">
+                    <div class="card-body">
+                        <h4 class="card-text">{{dataApi.cantCargados - dataApi.cantFirmados}}</h4>
+                        <p class="card-title">Resguardos pendientes</p>
+                    </div>
+                </div>
+
+                <div class="card">
+                    <div class="card-body">
+                        Cambio de SIM: {{dataApi.cantCambioSIM}}
+                        <hr />
+                        MDM: {{dataApi.mdm}}
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="row mt-1">
+        <div class="col">
+            <h2><i class="fas fa-calendar-day"></i> Por día</h2>
+            <line-chart v-if="cargado" :styles="myStylesLine" :chartdata="this.chartData.lineFirmados" :options="optionsLine"></line-chart>
+        </div>
+    </div>
+
+    <div class="row mt-1">
+        <div class="col-6">
+            <h2>General</h2>
+            <pie-chart v-if="cargado" :styles="myStylesPie"
+                       :chartdata="dataApi.pieGeneral" :options="optionsO"></pie-chart>
+        </div>
+        @*<div class="col-4">
+            <h2><i class="fas fa-sim-card"></i>Cambio de SIM</h2>
+            <pie-chart v-if="cargado" :styles="myStylesPie" :chartdata="this.chartData.pieSim" :options="optionsO"></pie-chart>
+        </div>*@
+        <div class="col-6">
+            <h2><i class="fas fa-shield-alt"></i>MDM</h2>
+            <pie-chart v-if="cargado" :styles="myStylesPie" :chartdata="this.chartData.pieMdm" :options="optionsO"></pie-chart>
+        </div>
+    </div>
+
+    <div class="row mt-1">
+        <div class="col">
+            <h2><i class="fas fa-building"></i>Inmuebles</h2>
+            <bar-chart v-if="cargado"
+                       :chartdata="this.chartData.barInmuebles"
+                       :options="optionsB"
+                       :styles="myStylesBar"></bar-chart>
+        </div>
+    </div>
+</div>
+
+@section Scripts  {
+    <script type="text/javascript">
+
+        Vue.component('pie-chart', {
+            props: ['chartdata', 'options'],
+            extends: VueChartJs.Pie,
+            mounted() {
+                this.renderChart(this.chartdata, this.options)
+            }
+        });
+
+        Vue.component('bar-chart', {
+            props: ['chartdata', 'options'],
+            extends: VueChartJs.HorizontalBar,
+            mounted() {
+                this.renderChart(this.chartdata, this.options)
+            }
+        });
+
+        Vue.component('line-chart', {
+            props: ['chartdata', 'options'],
+            extends: VueChartJs.Line,
+            mounted() {
+                this.renderChart(this.chartdata, this.options)
+            }
+        });
+
+        var vm = new Vue({
+            el: '#app',
+            data: {
+                dataApi: Object,
+                cargado: false,
+                optionsO: { responsive: true, maintainAspectRatio: false, plugins: { colorschemes: { scheme: 'tableau.Tableau10' } } },
+                optionsLine: {
+                    responsive: true, maintainAspectRatio: false,
+                    plugins: { colorschemes: { scheme: 'tableau.Tableau10' } },
+                    scales: {
+                        yAxes: [{
+                            ticks: {
+                                beginAtZero: false
+                            }
+                        }]
+                    },
+                    legend: {
+                        display: false
+                    }
+                },
+                optionsB: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: { colorschemes: { scheme: 'tableau.Tableau10' } }, scales: {
+                        xAxes: [{
+                            stacked: true
+                        }],
+                        yAxes: [{
+                            stacked: true
+                        }]
+                    }
+                },
+                perfil: [{ item: 2020, value: 2 }, { item: 2019, value: 1 }],
+                perfilSelect: 2
+            },
+            mounted() {
+                this.getInfo(this.perfilSelect);
+            },
+            computed: {
+                myStylesBar() {
+                    return {
+                        height: `950px`,
+                        position: 'relative'
+                    }
+                },
+                myStylesPie() {
+                    return {
+                        height: `300px`,
+                        position: 'relative'
+                    }
+                },
+                myStylesLine() {
+                    return {
+                        height: `200px`,
+                        position: 'relative'
+                    }
+                },
+                chartData: function () {
+                    return this.dataApi;
+                }
+            },
+            methods: {
+                onChange(event) {
+                    console.log(event.target.value);
+                    this.getInfo(event.target.value);
+                },
+                getInfo(id) {
+                    this.cargado = false;
+                    apiClient
+                        .get('/Graficas/GraficaTotalAdministrador', {
+                            params: {
+                                proyecto: id
+                            }
+                        })
+                        .then(response => {
+                            this.cargado = true;
+                            this.dataApi = response.data;
+                            //console.log(this.dataApi);
+                        })
+                        .catch(error => {
+                            this.cargado = false;
+                            console.log(error);
+                        });
+                }
+            }
+        });
+
+    </script>
+}

@@ -1,0 +1,236 @@
+﻿@{
+    ViewData["Title"] = "Detalle";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+<div class="row mt-4">
+    <div class="col">
+        @{
+            if (ViewData["consultaR"] != null)
+            {
+                @Utilerias.RenderContextAsInput(Html, ViewData["consultaR"])
+
+                <div id="myElement">
+
+                    <h2><i class="fas fa-file-alt"></i> Resguardo #{{datos.Id}}</h2>
+                    <hr />
+                    <dl class="row">
+                        <dt class="col-sm-2">
+                            <label>Número de expediente</label>
+                        </dt>
+                        <dd class="col-sm-10">
+                            <label>{{datos.NumeroExpediente}}</label>
+                        </dd>
+                        <dt class="col-sm-2">
+                            <label>Nombre completo</label>
+                        </dt>
+                        <dd class="col-sm-10">
+                            <label>{{datos.NombreCompleto}}</label>
+                        </dd>
+                        <dt class="col-sm-2">
+                            <label>Puesto</label>
+                        </dt>
+                        <dd class="col-sm-10">
+                            <label>{{datos.Puesto}}</label>
+                        </dd>
+                        <dt class="col-sm-2">
+                            <label>Perfil</label>
+                        </dt>
+                        <dd class="col-sm-10">
+                            <label>{{datos.Perfil}}</label>
+                        </dd>
+                        <dt class="col-sm-2">
+                            <label>Clave de inmueble</label>
+                        </dt>
+                        <dd class="col-sm-10">
+                            <label>{{datos.Clave}}</label>
+                        </dd>
+                        <dt class="col-sm-2">
+                            <label>Nombre de inmueble</label>
+                        </dt>
+                        <dd class="col-sm-10">
+                            <label>{{datos.NombreInmueble}}</label>
+                        </dd>
+                        <dt class="col-sm-2">
+                            <label>Dirección</label>
+                        </dt>
+                        <dd class="col-sm-10">
+                            <label>{{datos.DireccionInmueble}}</label>
+                        </dd>
+                        <dt class="col-sm-2">
+                            <label>Adscripción</label>
+                        </dt>
+                        <dd class="col-sm-10">
+                            <label>{{datos.Adscripcion}}</label>
+                        </dd>
+                        <dt class="col-sm-2">
+                            <label>IMEI</label>
+                        </dt>
+                        <dd class="col-sm-10">
+                            <label>{{datos.IMEI}}</label>
+                        </dd>
+                        <dt class="col-sm-2">
+                            <label>SIM</label>
+                        </dt>
+                        <dd class="col-sm-10">
+                            <label>{{datos.SIM}}</label>
+                        </dd>
+                        <dt class="col-sm-2">
+                            <label>Número de línea</label>
+                        </dt>
+                        <dd class="col-sm-10">
+                            <label>{{datos.NumeroLinea}}</label>
+                        </dd>
+                        <dt class="col-sm-2">
+                            Fecha del resguardo
+                        </dt>
+                        <dd class="col-sm-10">
+                            <label v-if="datos.FechaResguardo">{{fechaMoment(datos.FechaResguardo)}} <i>({{fechaHaceMoment(datos.FechaResguardo)}})</i></label>
+                        </dd>
+                        <dt class="col-sm-2">
+                            Fecha de baja
+                        </dt>
+                        <dd class="col-sm-10">
+                            <label v-if="datos.FechaBaja">{{fechaMoment(datos.FechaBaja)}} <i>({{fechaHaceMoment(datos.FechaBaja)}})</i></label>
+                        </dd>
+                    </dl>
+
+                    <div class="row">
+                        <div class="col">
+                            <table class="table table-hover table-bordered table-sm">
+                                <thead class="thead-light">
+                                    <tr>
+                                        <th>Accesorio</th>
+                                        <th>Marca</th>
+                                        <th>Modelo</th>
+                                        <th>IMEI</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr v-for="item in datos.Inventario">
+                                        <td>{{item.TipoNombre}}</td>
+                                        <td>{{item.Marca}}</td>
+                                        <td>{{item.Modelo}}</td>
+                                        <td>{{item.IMEI}}</td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+
+                    <div class="row" v-if="datos.GuidArchivo">
+                        <div class="col">
+                            <a class="btn btn-info">
+                                <i class="fas fa-file-pdf"></i>
+                                Descargar resguardo escaneado
+                            </a>
+                        </div>                        
+                    </div>
+
+                    <div class="row mt-3">
+                        <div class="col">
+                            <div class="card">
+                                <div class="card-header"><i class="fas fa-check text-success"></i> Resguardo de implementación</div>
+                                <div class="card-body">
+                                    <form>
+                                        <div class="form-group">
+                                            <label for="selectMarca">Marca</label>
+                                            <select class="form-control" id="selectMarca">
+                                                <option>1</option>
+                                                <option>2</option>
+                                            </select>
+                                        </div>
+                                        <div class="form-group">
+                                            <label for="selectModelo">Modelo</label>
+                                            <select class="form-control" id="selectModelo">
+                                                <option>1</option>
+                                                <option>2</option>
+                                            </select>
+                                        </div>
+                                        <div class="form-group">
+                                            <label for="InputIEMI">IMEI</label>
+                                            <input type="text" class="form-control" id="InputIEMI">
+                                        </div>
+                                        <div class="form-group">
+                                            <a class="btn btn-primary" href="/"><i class="fas fa-file-pdf"></i> Resguardo de entrega</a>
+                                        </div>
+                                        <div class="form-group">
+                                            <label for="archivoPdf1">Subir archivo PDF</label>
+                                            <input type="file" name="file"
+                                                   class="form-control-file"
+                                                   v-on:change="fileChange($event.target.files)">
+                                        </div>
+                                        <div class="form-group">
+                                            <button class="btn btn-primary" type="button" @@click="upload()" :disabled="cargandoArchivo">
+                                                <span v-if="cargandoArchivo" class="spinner-grow spinner-grow-sm" role="status" aria-hidden="true"></span>
+                                                <span v-if="cargandoArchivo" class="sr-only">Cargando...</span>
+                                                <span v-if="!cargandoArchivo"><i class="fas fa-file-upload"></i> Subir archivo</span>
+                                            </button>
+                                        </div>
+                                    </form>
+                                </div>
+                                @*<div class="card-footer">Footer</div>*@
+                            </div>
+                        </div>
+                    </div>
+                    {{datos}}
+                </div>
+            }
+        }
+    </div>
+</div>
+
+@section Scripts  {
+    <script type="text/javascript">
+        (function () {
+            var vueData = getVueJsModel();
+            applyData(vueData);
+        })();
+
+        function getVueJsModel() {
+            if (document.getElementById("_vueElement").value != null) {
+                var base64String = document.getElementById("_vueElement").value;
+                var jsonString = b64DecodeUnicode(base64String);
+                return JSON.parse(jsonString);
+            }
+        }
+
+        function b64DecodeUnicode(str) {
+            return decodeURIComponent(Array.prototype.map.call(atob(str), function (c) {
+                return '%' + ('00' + c.charCodeAt(0).toString(16)).slice(-2)
+            }).join(''))
+        }
+
+        //$(document).ready(function () {
+        //    //    var vueData = getVueJsModel();
+        //    //    applyData(vueData);
+        //});
+
+        function applyData(model) {
+
+            moment.locale("es-us");
+
+            var myElement = new Vue({
+                el: '#myElement',
+                components: {
+                    'p-accordion': accordion,
+                    'p-accordiontab': accordiontab
+                },
+                data: {
+                    datos: model,
+                    cargandoArchivo: false,
+                    archivoOk: false,
+                    files: new FormData(),
+                },
+                methods: {
+                    fechaMoment: function (fecha) {
+                        return moment(fecha).format('LLLL');
+
+                    },
+                    fechaHaceMoment: function (fecha) {
+                        return moment(fecha).fromNow();
+                    }
+                }
+            });
+        }
+    </script>
+}

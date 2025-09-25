@@ -1,0 +1,436 @@
+﻿
+@{
+    ViewData["Title"] = "ResguardoCambio";
+    Layout = "~/Views/Shared/_Layout_Administrador.cshtml";
+}
+
+<h2><i class="fas fa-edit"></i> Modificar resguardo</h2>
+
+<div id="app">
+    <form v-on:submit.prevent>
+        <div class="form-row">
+            <div class="form-group col-md-4">
+                @*<label for="inputExpediente">Numero de expediente</label>*@
+                <input type="number"
+                       class="form-control"
+                       id="inputExpediente"
+                       placeholder="# de resguardo"
+                       autocomplete="off"
+                       v-on:keyup.enter="buscarResguardo(numResguardo)"
+                       v-model.number="numResguardo">
+            </div>
+        </div>
+    </form>
+
+    <div class="card" v-if="resguardo">
+        <h5 class="card-header">
+            <i class="fas fa-file-alt"></i> #{{resguardo.id}} - {{resguardo.nombreCompleto}}
+        </h5>
+        <div class="card-body">
+            @*perfil*@
+            <div class="row">
+                <div class="col-2">Perfil</div>
+                <div v-if="!cambioPerfil" class="col-8">{{resguardo.perfil}}</div>
+
+                @*Selec perfil*@
+                <div v-if="cambioPerfil" class="col-8">
+                    <select class="form-control"
+                            v-model="selectPerfil">
+                        <option value="null" disabled>Seleccionar perfil</option>
+                        <option v-for="p in perfiles"
+                                :value="p.id"
+                                :id="p.id">
+                            {{p.nombre}}
+                        </option>
+                    </select>
+                </div>
+
+                <div class="col-2">
+                    <div class="custom-control custom-checkbox">
+                        <input type="checkbox"
+                               class="custom-control-input"
+                               v-model="cambioPerfil"
+                               id="cPerfil">
+                        <label class="custom-control-label"
+                               for="cPerfil">Cambiar</label>
+                    </div>
+                </div>
+            </div>
+            <hr />
+            @*inmueble*@
+            <div class="row">
+                <div v-if="!cambioInmueble" class="col-2">Clave inmueble</div>
+                <div v-if="!cambioInmueble" class="col-8">{{resguardo.clave}}</div>
+
+                <div v-if="cambioInmueble" class="col-2">Busqueda inmueble</div>
+                @*busqueda*@
+                <div v-if="cambioInmueble" class="col-8">
+                    <input type="text"
+                           class="form-control"
+                           v-model.trim="textBusquedaInmueble"
+                           v-on:keyup.enter="buscarInmueble(textBusquedaInmueble)"
+                           placeholder="Clave inmueble" />
+                </div>
+
+                <div class="col-2">
+                    <div class="custom-control custom-checkbox">
+                        <input type="checkbox"
+                               class="custom-control-input"
+                               v-model="cambioInmueble"
+                               id="cInmueble">
+                        <label class="custom-control-label" for="cInmueble">Cambiar</label>
+                    </div>
+                </div>
+            </div>
+            <div v-if="!cambioInmueble" class="row">
+                <div class="col-2">Nombre</div>
+                <div class="col-8">{{resguardo.nombreInmueble}}</div>
+            </div>
+            <div v-if="!cambioInmueble" class="row">
+                <div class="col-2">Dirección</div>
+                <div class="col-8">{{resguardo.direccionInmueble}}</div>
+            </div>
+
+            @*resultado busqueda inmuebles*@
+            <div v-if="cambioInmueble && inmueble" class="row">
+                <div class="col-2">Clave</div>
+                <div class="col-8">{{inmueble.clave}}</div>
+            </div>
+            <div v-if="cambioInmueble && inmueble" class="row">
+                <div class="col-2">Nombre</div>
+                <div class="col-8">{{inmueble.nombre}}</div>
+            </div>
+            <div v-if="cambioInmueble && inmueble" class="row">
+                <div class="col-2">Dirección</div>
+                <div class="col-8">{{inmueble.direccion}}</div>
+            </div>
+
+            <hr />
+            @*empleado*@
+            <div class="row">
+                <div v-if="!cambioEmpleado" class="col-2">Puesto</div>
+                <div v-if="!cambioEmpleado" class="col-8">{{resguardo.puesto}}</div>
+
+                @*busqueda empleado*@
+                <div v-if="cambioEmpleado" class="col-2">Busqueda expediente</div>
+                <div v-if="cambioEmpleado" class="col-8">
+                    <input placeholder="# expediente"
+                           v-model="textBusquedaExpediente"
+                           type="text"
+                           v-on:keyup.enter="buscarEmpleado(textBusquedaExpediente)"
+                           class="form-control" />
+                </div>
+
+                <div class="col-2">
+                    <div class="custom-control custom-checkbox">
+                        <input type="checkbox"
+                               class="custom-control-input"
+                               v-model="cambioEmpleado"
+                               id="cEmpleado">
+                        <label class="custom-control-label" for="cEmpleado">Cambiar</label>
+                    </div>
+                </div>
+            </div>
+            <div v-if="!cambioEmpleado" class="row">
+                <div class="col-2">Numero de expediente</div>
+                <div class="col-8">{{resguardo.numeroExpediente}}</div>
+            </div>
+            <div v-if="!cambioEmpleado" class="row">
+                <div class="col-2">Nombre</div>
+                <div class="col-8">{{resguardo.nombreCompleto}}</div>
+            </div>
+            <div v-if="!cambioEmpleado" class="row">
+                <div class="col-2">Adscripción</div>
+                <div class="col-8">{{resguardo.adscripcion}}</div>
+            </div>
+
+            @*resultado busqueda empleado*@
+
+            <div v-if="cambioEmpleado && empleado" class="row">
+                <div class="col-2">Puesto</div>
+                <div class="col-8">{{empleado.nom_puesto}}</div>
+            </div>
+
+            <div v-if="cambioEmpleado && empleado" class="row">
+                <div class="col-2">Nombre</div>
+                <div class="col-8">{{empleado.nombre}} {{empleado.paterno}} {{empleado.materno}}</div>
+            </div>
+            <div v-if="cambioEmpleado && empleado" class="row">
+                <div class="col-2">Adscripción</div>
+                <div class="col-8">{{empleado.adscripcion}}</div>
+            </div>
+            <div v-if="cambioEmpleado && empleado" class="row">
+                <div class="col-2">Status</div>
+                <div class="col-8">{{empleado.satusEmp}}</div>
+            </div>
+            <div v-if="cambioEmpleado && empleado" class="row">
+                <div class="col-2">Nombramiento</div>
+                <div class="col-8">{{empleado.tpo_nomb}}</div>
+            </div>
+            <div v-if="cambioEmpleado && empleado" class="row">
+                <div class="col-2">Observaciones</div>
+                <div class="col-8">{{empleado.observ}}</div>
+            </div>
+
+            <hr />
+            @*inventario*@
+            <div class="row">
+                <div class="col-2">Marca</div>
+                <div class="col-8">{{resguardo.marca}}</div>
+            </div>
+            <div class="row">
+                <div class="col-2">Modelo</div>
+                <div class="col-8">{{resguardo.modelo}}</div>
+            </div>
+            <div class="row">
+                <div class="col-2">IMEI</div>
+                <div class="col-8">{{resguardo.imei}}</div>
+            </div>
+            <div class="row">
+                <div class="col-2">SIM</div>
+                <div class="col-8">{{resguardo.sim}}</div>
+            </div>
+            <div class="row">
+                <div class="col-2">Numero de linea</div>
+                <div class="col-8">{{resguardo.numeroDeLinea}}</div>
+            </div>
+            <hr />
+            @*resguardo*@
+            <div class="row">
+                <div class="col-2">Reporte</div>
+                <div class="col-8">{{resguardo.fcReporte}}</div>
+            </div>
+            <div class="row">
+                <div class="col-2">Fecha de carga</div>
+                <div class="col-8">{{fechaMoment(resguardo.fechaCarga)}} <i>({{fechaHaceMoment(resguardo.fechaCarga)}})</i></div>
+            </div>
+            <hr />
+            <a href="#"
+               v-on:click="resguardo=null"
+               class="btn btn-sm btn-danger">
+                <i class="fas fa-times"></i>
+                Quitar
+            </a>
+        </div>
+    </div>
+
+    <br />
+    <button type="submit"
+            href="#"
+            v-if="resguardo"
+            :disabled="(cambioPerfil==false && cambioInmueble==false && cambioEmpleado==false) || (
+                       selectPerfil==null && inmueble==null && empleado==null
+                       )"
+            v-confirm="{ok: actualizarResguardo, cancel: cancelar, message: 'Actualizar resguardo?'}"
+            class="btn btn-primary">
+        Cambiar
+    </button>
+    <br />
+</div>
+
+@section Scripts  {
+    <script type="text/javascript">
+        moment.locale("es-us");
+        Vue.use(Toasted, {
+            iconPack: 'fontawesome',
+            position: 'bottom-right',
+            duration: 3000,
+            keepOnHover: true
+        });
+        Vue.use(VuejsDialog.main.default, {
+            html: true,
+            okText: 'OK',
+            cancelText: 'Cancelar',
+            animation: 'zoom'
+        });
+        var app = new Vue({
+            el: '#app',
+            components: {},
+            data: {
+                buscando: false,
+                numResguardo: null,
+                error: [],
+                resguardo: null,
+                cambioInmueble: false,
+                textBusquedaInmueble: null,
+                inmueble: null,
+                cambioEmpleado: false,
+                textBusquedaExpediente: null,
+                empleado: null,
+                cambioPerfil: false,
+                perfiles: null,
+                selectPerfil: null
+            },
+            mounted() {
+                this.getPerfiles();
+            },
+            methods: {
+                buscarResguardo(id) {
+                    this.buscando = true;
+                    var self = this;
+                    apiClient
+                        .get('/Administrador/GetInfoCambioResguardo', {
+                            params: { id: id }
+                        })
+                        .then(response => {
+                            if (response.data == '')
+                                this.resguardo = null
+                            else
+                                this.resguardo = response.data;
+                            this.buscando = false;
+                        })
+                        .catch(error => {
+                            if (error.response) {
+                                this.mensajeToast(2, error.response.data, self);
+                                this.buscando = false;
+                            }
+                            else
+                                this.mensajeToast(2, error, self);
+                            this.buscando = false;
+                        });
+                },
+                buscarInmueble(clave) {
+                    this.buscando = true;
+                    var self = this;
+                    apiClient
+                        .get('/Administrador/GetInfoInmueble', {
+                            params: {
+                                clave: clave
+                            }
+                        })
+                        .then(response => {
+                            if (response.data == '') {
+                                this.inmueble = null
+                                this.mensajeToast(2, 'No existe clave', self);
+                            }
+                            else
+                                this.inmueble = response.data;
+                            this.buscando = false;
+                        })
+                        .catch(error => {
+                            if (error.response) {
+                                this.mensajeToast(2, error.response.data, self);
+                            }
+                            else
+                                this.mensajeToast(2, error, self);
+                            this.buscando = false;
+                        });
+                },
+                buscarEmpleado(emp) {
+                    this.buscando = true;
+                    var self = this;
+                    apiClient
+                        .get('/Administrador/EmpleadoPorExp', {
+                            params: { exp: emp }
+                        })
+                        .then(response => {
+                            if (response.data == '') {
+                                this.empleado = null
+                                this.mensajeToast(2, 'No existe', self);
+                            }
+                            else
+                                this.empleado = response.data;
+                            this.buscando = false;
+                        })
+                        .catch(error => {
+                            if (error.response) {
+                                this.mensajeToast(2, error.response.data, self);
+                                this.buscando = false;
+                            }
+                            else
+                                this.mensajeToast(2, error, self);
+                            this.buscando = false;
+                        });
+                },
+                getPerfiles() {
+                    this.buscando = true;
+                    var self = this;
+                    apiClient
+                        .get('/Administrador/GetPerfiles')
+                        .then(response => {
+                            if (response.data == '')
+                                this.perfiles = null
+                            else
+                                this.perfiles = response.data;
+                            this.buscando = false;
+                        })
+                        .catch(error => {
+                            if (error.response) {
+                                this.mensajeToast(2, error.response.data, self);
+                            }
+                            else
+                                this.mensajeToast(2, error, self);
+                            this.buscando = false;
+                        });
+                },
+                actualizarResguardo() {
+                    console.log('actualizarResguardo');
+                    this.buscando = true;
+                    var self = this;
+                    var datos = {
+                        cambioPerfil: this.cambioPerfil,
+                        cambioEmpleado: this.cambioEmpleado,
+                        cambioInmueble: this.cambioInmueble,
+                        resguardo: this.resguardo,
+                        inmueble: this.inmueble,
+                        empleado: this.empleado,
+                        selectPerfil: this.selectPerfil
+                    };
+                    apiClient
+                        .put('/Administrador/ActualizarResguardo', datos)
+                        .then(response => {
+                            //console.log(response);
+
+                            this.mensajeToast(1, response.data, self);
+                            this.empleado = null;
+                            this.selectPerfil = null;
+
+                            this.cambioEmpleado = false;
+                            this.cambioInmueble = false;
+                            this.cambioPerfil = false;
+                            this.resguardo = null;
+                            this.inmueble = null;
+                            this.textBusquedaExpediente = null;
+
+                            //console.log(this.datos.resguardo.id);
+                            //this.buscarResguardo(self.datos.resguardo.id);
+
+                            this.buscando = false;
+                        })
+                        .catch(error => {
+                            if (error.response) {
+                                //console.log(error.response.data);
+                                this.mensajeToast(2, error.response.data, self);
+                            }
+                            else
+                                this.mensajeToast(2, error, self);
+                            this.buscando = false;
+                        });
+                },
+                cancelar() {
+
+                },
+                fechaMoment: function (fecha) {
+                    return moment(fecha, "YYYY-MM-DD").format('dddd, D MMMM YYYY');
+                },
+                fechaHaceMoment: function (fecha) {
+                    return moment(fecha, "YYYY-MM-DD").fromNow();
+                },
+                mensajeToast(tipo, mensaje, t) {
+                    if (tipo == 1)
+                        t.$toasted.success(mensaje, {
+                            icon: {
+                                name: 'check'
+                            }
+                        });
+                    else
+                        t.$toasted.error(mensaje, {
+                            icon: {
+                                name: 'times'
+                            }
+                        });
+                }
+            }
+        });
+    </script>
+}

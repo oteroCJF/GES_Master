@@ -1,0 +1,275 @@
+﻿@{
+    ViewData["Title"] = "Index";
+    Layout = "~/Views/Shared/_Layout_AdministradorServ.cshtml";
+}
+
+<h2>Registro Pago de Luz</h2>
+<div id="app">
+    <div class="container-fluid">
+        Total Pagado: {{dataApi.totalPagado}}
+        <br />
+        <br />
+        <div class="row">
+            <div class="col-2">
+                <select id="selectMes"
+                        v-model="opcionesServer.selectMes"
+                        class="form-control">
+                    <option disabled value="null">Mes</option>
+                    <option v-for="a in dataApi.mes"
+                            :value="a"
+                            :id="a">
+                        {{a}}
+                    </option>
+                </select>
+            </div>
+            <div class="col-2">
+                <select class="form-control"
+                        v-model="opcionesServer.selectPoblado"
+                        v-on:change="onChange($event)"
+                        id="selectPoblado">
+
+                    <option disabled value="null" id="5000">Poblado</option>
+                    <option v-for="m in dataApi.poblado"
+                            :value="m"
+                            :id="m">
+                        {{m}}
+                    </option>
+                </select>
+            </div>
+            <div class="col-2">
+                <select id="selectDireccion"
+                        class="form-control"
+                        v-model="opcionesServer.selectDireccion">
+                    <option disabled value="null" id="5001">Dirección</option>
+                    <option v-for="s in dataApiDireccion"
+                            :id="s"
+                            :value="s">
+                        {{s}}
+                    </option>
+                </select>
+            </div>
+            <div class="col-3">
+                <button class="btn btn-primary" v-on:click="clicOpciones()">Buscar</button>
+            </div>
+        </div>
+        <br />
+        <line-chart v-if="cargado" :styles="myStylesLine" :chartdata="dataApi.barrasLuz" :options="optionsLine"></line-chart>
+
+        <br />
+        <br />
+        <div v-if="dataApiOpc.total==0" style="color:#FF0000"><h4>Sin resultados</h4></div>
+
+
+
+
+        <div v-if="cargado == true && cargartabla==true">
+            <div class="col">
+                <table class="table table-sm table-hover">
+                    <thead>
+                        <tr>
+                            <th>Mes</th>
+                            <th>Poblado</th>
+                            <th>Dirección</th>
+                            <th>Estatus</th>
+                            <th>Fecha Alta</th>
+                            <th>Fecha Baja</th>
+                            <th>Fecha Atención CFE</th>
+                            <th>Monto</th>
+                            <th>Observaciones</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr v-for="item in dataApiOpc">
+                            <td>{{item.fcMes}}</td>
+                            <td>{{item.fcPoblado}}</td>
+                            <td>{{item.fcDireccion}}</td>
+                            <td>{{item.fcEstatus}}</td>
+                            <td>{{item.fdFechaAlta}}</td>
+                            <td>{{item.fdFechaBaja}}</td>
+                            <td>{{item.fdFechaAtencionCFE}}</td>
+                            <td>{{item.fiCantidad}}</td>
+                            <td>{{item.fcObservaciones}}</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+
+
+@section Scripts  {
+    <script type="text/javascript">
+
+        Vue.component('pie-chart', {
+            props: ['chartdata', 'options'],
+            extends: VueChartJs.Pie,
+            mounted() {
+                this.renderChart(this.chartdata, this.options)
+            }
+        });
+
+        Vue.component('bar-chart', {
+            props: ['chartdata', 'options'],
+            extends: VueChartJs.HorizontalBar,
+            mounted() {
+                this.renderChart(this.chartdata, this.options)
+            }
+        });
+
+        Vue.component('line-chart', {
+            props: ['chartdata', 'options'],
+            extends: VueChartJs.Line,
+            mounted() {
+                this.renderChart(this.chartdata, this.options)
+            }
+        });
+
+        var app = new Vue({
+            el: '#app',
+            data() {
+                return {
+                    dataApi: Object,
+                    dataApiDireccion: Object,
+                    cargado: false,
+                    dataApiOpc: Object,
+                    cargartabla: false,
+                    opcionesServer: {
+                        selectMes: null,
+                        selectPoblado: null,
+                        selectDireccion: null
+                    },
+                    mensaje: '',
+                    optionsO: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        plugins: { colorschemes: { scheme: 'tableau.Tableau10' } },
+                        legend: {
+                            display: false
+                        }
+                    },
+                    optionsLine: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        plugins: { colorschemes: { scheme: 'tableau.Tableau10' } },
+                        scales: {
+                            yAxes: [{
+                                ticks: {
+                                    beginAtZero: false
+                                }
+                            }]
+                        },
+                        legend: {
+                            display: false,
+                        },
+                    },
+                    optionsB: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        plugins: { colorschemes: { scheme: 'tableau.Tableau10' } }, scales: {
+                            xAxes: [{
+                                stacked: true
+                            }],
+                            yAxes: [{
+                                stacked: true
+                            }]
+                        }
+                    }
+                }
+            },
+            computed: {
+                axiosParams() {
+                    const paramsGet = new URLSearchParams();
+                    paramsGet.append('mes', this.opcionesServer.selectMes);
+                    paramsGet.append('poblado', this.opcionesServer.selectPoblado);
+                    paramsGet.append('direccion', this.opcionesServer.selectDireccion);
+                    return paramsGet;
+                },
+                myStylesBar() {
+                    return {
+                        height: `950px`,
+                        position: 'relative'
+                    }
+                },
+                myStylesPie() {
+                    return {
+                        height: `300px`,
+                        position: 'relative'
+                    }
+                },
+                myStylesLine() {
+                    return {
+                        height: `200px`,
+                        position: 'relative'
+                    }
+                },
+                chartData: function () {
+                    return this.dataApiOpc;
+                }
+            },
+            mounted() {
+                this.tablero();
+            },
+            methods: {
+                tablero() {
+                    this.cargado = false;
+                    apiClient.get(`/AdministradorServ/GetDatosLuz`)
+                        .then(response => {
+                            this.cargado = true;
+                            this.mensaje = '';
+                            this.dataApi = response.data;
+                        }).catch(error => {
+                            this.mensaje = error.response.data;
+                            this.cargado = false;
+                        });
+                },
+
+                onChange(event) {
+                    console.log(event.target.value);
+                    console.log(this.opcionesServer.selectDireccion);
+                    this.opcionesServer.selectDireccion = null;
+                    console.log(this.opcionesServer.selectDireccion);
+                    this.dataApiOpc = Object;
+                    this.getDireccion(event.target.value);
+                },
+
+                getDireccion(pob) {
+                    this.cargado = false;
+                    apiClient
+                        .get('/AdministradorServ/GetDireccion', { params: { poblado: pob } })
+                        .then(response => {
+                            this.dataApiDireccion = response.data;
+                            console.log(this.dataApiDireccion);
+                            this.cargado = true;
+                        })
+                        .catch(error => {
+                            this.cargado = false;
+                            console.log('error:' + error);
+                        })
+                },
+
+                clicOpciones() {
+                    dataApi: null;
+                    dataApiOpc: null;
+                    console.log("Se envia al controler");
+                    console.log(this.opcionesServer);
+                    this.cargado = false;
+                    apiClient
+                        .get('/AdministradorServ/GetResultadosLuz', {
+                            params: this.axiosParams
+                        })
+                        .then(response => {
+                            this.dataApiOpc = response.data;
+                            console.log(this.dataApiOpc);
+                            this.cargado = true;
+                            this.cargartabla = true;
+                        })
+                        .catch(error => {
+                            this.cargado = false;
+                            console.log('error---' + error);
+                        });
+                }
+            }
+        });
+    </script>
+}

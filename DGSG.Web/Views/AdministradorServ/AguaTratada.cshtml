@@ -1,0 +1,434 @@
+﻿@{
+    ViewData["Title"] = "Index";
+    Layout = "~/Views/Shared/_Layout_AdministradorServ.cshtml";
+}
+
+<h2>Registro Pago de Aguas Tratadas</h2>
+<div id="app">
+    <div class="container-fluid">
+        <div class="row">
+            <div class="col-2">
+                <select id="selectPrimavera"
+                        v-model="opcionesServer.selectPrimavera"
+                        class="form-control">
+                    <option disabled value="null">Seleccione Año</option>
+                    <option v-for="a in info.primavera"
+                            :value="a"
+                            :id="a">
+                        {{a}}
+                    </option>
+                </select>
+            </div>
+            <div class="col-3">
+                <button class="btn btn-primary" v-on:click="clicOpciones()">Buscar</button>
+            </div>
+            @*<div class="col-3">
+                <button class="btn btn-primary" v-on:click="ClicDesplegar()">Agregar Registro</button>
+            </div>*@
+        </div>
+
+        <div class="row mt-3">
+            <div class="col-12">
+                <div class="card-group">
+                    <div class="card">
+                        <div class="card-body">
+                            <h5 class="card-title">{{info.pagado15}}</h5>
+                            <h6 class="card-subtitle mb-2 text-muted">Total 2015</h6>
+                        </div>
+                    </div>
+
+                    <div class="card">
+                        <div class="card-body">
+                            <h5 class="card-title">{{info.pagado16}}</h5>
+                            <h6 class="card-subtitle mb-2 text-muted">Total 2016</h6>
+                        </div>
+                    </div>
+
+                    <div class="card">
+                        <div class="card-body">
+                            <h5 class="card-title">{{info.pagado17}}</h5>
+                            <h6 class="card-subtitle mb-2 text-muted">Total 2017</h6>
+                        </div>
+                    </div>
+
+                    <div class="card">
+                        <div class="card-body">
+                            <h5 class="card-title">{{info.pagado18}}</h5>
+                            <h6 class="card-subtitle mb-2 text-muted">Total 2018</h6>
+                        </div>
+                    </div>
+
+                    <div class="card">
+                        <div class="card-body">
+                            <h5 class="card-title">{{info.pagado19}}</h5>
+                            <h6 class="card-subtitle mb-2 text-muted">Total 2019</h6>
+                        </div>
+                    </div>
+
+                    <div class="card">
+                        <div class="card-body">
+                            <h5 class="card-title">{{info.pagado20}}</h5>
+                            <h6 class="card-subtitle mb-2 text-muted">Total 2020</h6>
+                        </div>
+                    </div>
+                </div>
+
+
+
+                <div class="card-group">
+                    <div class="card">
+                        <pie-chart :styles="myStylesPie"
+                                   v-if="cargado"
+                                   :chartdata="info.chartMes15"
+                                   :options="optionsO"></pie-chart>
+                    </div>
+
+                    <div class="card">
+                        <pie-chart :styles="myStylesPie"
+                                   v-if="cargado"
+                                   :chartdata="info.chartMes16"
+                                   :options="optionsO"></pie-chart>
+                    </div>
+
+                    <div class="card">
+                        <pie-chart :styles="myStylesPie"
+                                   v-if="cargado"
+                                   :chartdata="info.chartMes17"
+                                   :options="optionsO"></pie-chart>
+                    </div>
+
+                    <div class="card">
+                        <pie-chart :styles="myStylesPie"
+                                   v-if="cargado"
+                                   :chartdata="info.chartMes18"
+                                   :options="optionsO"></pie-chart>
+                    </div>
+
+                    <div class="card">
+                        <pie-chart :styles="myStylesPie"
+                                   v-if="cargado"
+                                   :chartdata="info.chartMes19"
+                                   :options="optionsO"></pie-chart>
+                    </div>
+
+                    <div class="card">
+                        <pie-chart :styles="myStylesPie"
+                                   v-if="cargado"
+                                   :chartdata="info.chartMes20"
+                                   :options="optionsO"></pie-chart>
+                    </div>
+                </div>
+                <br />
+                <div class="row mt-2">
+                    <div class="col-12">
+                        <h5><i class="fas fa-calendar-day"></i> Por Inmueble y Año</h5>
+                        <line-chart v-if="cargado" :styles="myStylesLine" :chartdata="info.linea" :options="optionsLine"></line-chart>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+
+
+
+
+        <div v-if="cargadoAgregar == true">
+            <div class="col">
+                <br />
+                <h5><i class="fa fa-plus-circle" aria-hidden="true"></i> Agregar un Registro</h5>
+                <h6>Habilitado únicamente para registros sin  información de pago y del año 2020</h6>
+                <div class="row">
+                    <div class="col-2">
+                        <select id="selectMes"
+                                v-model="opcionesAgregarServer.selectMes"
+                                class="form-control">
+                            <option disabled value="null">Seleccione Periodo</option>
+                            <option v-for="a in info.periodo"
+                                    :value="a"
+                                    :id="a">
+                                {{a}}
+                            </option>
+                        </select>
+
+                        <select id="selectInmueble"
+                                v-model="opcionesAgregarServer.selectInmueble"
+                                class="form-control">
+                            <option disabled value="null">Seleccione Inmueble</option>
+                            <option v-for="b in info.inmuebles"
+                                    :value="b"
+                                    :id="b">
+                                {{b}}
+                            </option>
+                        </select>
+
+                        Monto: <input type="text" id="myText" value="Agrega Monto">
+
+                        <div class="col-3">
+                            <br />
+                            <button class="btn btn-primary" v-on:click="ClicAgregar()">Agregar</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+
+
+
+
+
+        <div v-if="cargado == true && cargartabla==true">
+            <div class="col">
+                <br />
+                <h5>Registros</h5>
+                <table class="table table-sm table-hover">
+                    <thead>
+                        <tr>
+                            <th>Inmueble</th>
+                            <th>Monto</th>
+                            <th>Fecha</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr v-for="item in dataApiOpc">
+                            <td>{{item.inmueble}}</td>
+                            <td>{{item.monto}}</td>
+                            <td>{{item.mes}} {{item.anio}}</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <div id="components-demo">
+            <nuevoreg></nuevoreg>
+        </div>
+
+        <div class="row">
+            <div class="col">
+                <br />
+                <br />
+            </div>
+        </div>
+        <div class="row">
+            <div class="col">
+
+
+
+                <br />
+
+
+
+
+
+                <!--{{opcionesServer}}-->
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts  {
+    <script type="text/javascript">
+
+        //Vue.component('activador', {
+        //    data:
+        //        function () {
+        //        return {
+        //            activado: true
+        //        }
+        //    },
+        //});
+
+        //Vue.component('nuevoreg', {
+        //    data: function () {
+        //        return {
+        //            count: 0
+        //        }
+        //    },
+        //    template: '<button rounded color="primary" dark class="mb-2" v-on="activador">You clicked me {{ count }} times.</button>'
+        //});
+
+        Vue.component('pie-chart', {
+            props: ['chartdata', 'options'],
+            extends: VueChartJs.Pie,
+            mounted() {
+                this.renderChart(this.chartdata, this.options)
+            }
+        });
+
+        Vue.component('bar-chart', {
+            props: ['chartdata', 'options'],
+            extends: VueChartJs.HorizontalBar,
+            mounted() {
+                this.renderChart(this.chartdata, this.options)
+            }
+        });
+
+        Vue.component('line-chart', {
+            props: ['chartdata', 'options'],
+            extends: VueChartJs.Line,
+            mounted() {
+                this.renderChart(this.chartdata, this.options)
+            }
+        });
+
+        var app = new Vue({
+            el: '#app',
+            data() {
+                return {
+                    info: [],
+                    cargado: false,
+                    cargadoAgregar:false,
+                    dataApiOpc: Object,
+                    cargartabla: false,
+                    mensaje: '',
+                    mensaje2: '',
+                    opcionesServer: {
+                        selectPrimavera: null
+                    },
+                    opcionesAgregarServer: {
+                        selectMes: null,
+                        selectInmueble: null,
+                        selectMonto: null
+                    },
+                    optionsO: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        plugins: { colorschemes: { scheme: 'tableau.Tableau10' } },
+                        legend: {
+                            display: false
+                        }
+                    },
+                    optionsLine: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        plugins: { colorschemes: { scheme: 'tableau.Tableau10' } },
+                        scales: {
+                            yAxes: [{
+                                ticks: {
+                                    beginAtZero: false
+                                }
+                            }]
+                        },
+                        legend: {
+                            display: false,
+                        },
+                    },
+                    optionsB: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        plugins: { colorschemes: { scheme: 'tableau.Tableau10' } }, scales: {
+                            xAxes: [{
+                                stacked: true
+                            }],
+                            yAxes: [{
+                                stacked: true
+                            }]
+                        }
+                    }
+                }
+            },
+            computed: {
+                axiosParams() {
+                    const paramsGet = new URLSearchParams();
+                    paramsGet.append('primavera', this.opcionesServer.selectPrimavera);
+                    return paramsGet;
+                },
+                axiosParams2() {
+                    const paramsGet = new URLSearchParams();
+                    paramsGet.append('mes', this.opcionesAgregarServer.selectMes);
+                    paramsGet.append('inmueble', this.opcionesAgregarServer.selectInmueble);
+                    paramsGet.append('monto', this.opcionesAgregarServer.selectMonto);
+                    return paramsGet;
+                },
+                myStylesBar() {
+                    return {
+                        height: `950px`,
+                        position: 'relative'
+                    }
+                },
+                myStylesPie() {
+                    return {
+                        height: `300px`,
+                        position: 'relative'
+                    }
+                },
+                myStylesLine() {
+                    return {
+                        height: `200px`,
+                        position: 'relative'
+                    }
+                }
+            },
+            mounted() {
+                this.tablero();
+            },
+            methods: {
+                tablero() {
+                    this.cargado = false;
+                    apiClient.get(`/AdministradorServ/GetDatosAgua`)
+                        .then(response => {
+                            this.cargado = true;
+                            this.mensaje = '';
+                            this.info = response.data;
+                        }).catch(error => {
+                            this.mensaje = error.response.data;
+                            this.cargado = false;
+                        });
+                },
+
+                ClicDesplegar() {
+                    info: null;
+                    dataApiOpc: null;
+                    this.cargado = false;
+                    this.cargado = true;
+                    this.cargadoAgregar = true;
+                },
+
+                ClicAgregar() {
+                    console.log(this.opcionesAgregarServer.selectMonto);
+                    this.opcionesAgregarServer.selectMonto = document.getElementById("myText").value;
+                    console.log(this.opcionesAgregarServer.selectMonto);
+                    console.log("Se envia a Controller");
+                    console.log(this.opcionesAgregarServer);
+                    this.cargado = false;
+                    apiClient
+                        .get('/AdministradorServ/InsertarTratada', {
+                            params: this.axiosParams2
+                        })
+                        .then(response => {
+                            this.mensaje2 = response.data;
+                            console.log(this.mensaje2);
+                            this.cargado = true;
+                        })
+                        .catch(error => {
+                            this.cargado = false;
+                            console.log('error---' + error);
+                        });
+                },
+
+                clicOpciones() {
+                    info: null;
+                    dataApiOpc: null;
+                    console.log("Se envia al controler");
+                    console.log(this.opcionesServer);
+                    this.cargado = false;
+                    apiClient
+                        .get('/AdministradorServ/BuscarResultadosTratada', {
+                            params: this.axiosParams
+                        })
+                        .then(response => {
+                            this.dataApiOpc = response.data;
+                            console.log(this.dataApiOpc);
+                            this.cargado = true;
+                            this.cargartabla = true;
+                        })
+                        .catch(error => {
+                            this.cargado = false;
+                            console.log('error---' + error);
+                        });
+                }
+            }
+        });
+    </script>
+}

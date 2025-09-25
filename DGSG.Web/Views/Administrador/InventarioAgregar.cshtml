@@ -1,0 +1,223 @@
+﻿@{
+    ViewData["Title"] = "Inventario Agregar";
+    Layout = "~/Views/Shared/_Layout_Administrador.cshtml";
+}
+
+<div id="app">
+    <h2><i class="fas fa-plus"></i> Agregar inventario</h2>
+    <form v-on:submit.prevent="postObject" method="POST">
+        <div class="form-row">
+            <div class="form-group col">
+                <label for="selectMarca">Marca</label>
+                <select id="selectMarca"
+                        class="form-control"
+                        :class="{'is-invalid': $v.inventarioPost.marca.$error,
+                                 'is-valid': !$v.inventarioPost.marca.$invalid && $v.inventarioPost.marca.$dirty}"
+                        v-model="$v.inventarioPost.marca.$model"
+                        v-on:change="cambioMarca($event)">
+                    <option disabled value="null">Selecciona una marca</option>
+                    <option v-for="m in marcas"
+                            :value="m.id"
+                            :id="m.id">
+                        {{m.nombre}}
+                    </option>
+                </select>
+            </div>
+            <div class="form-group col">
+                <label for="inputModelo">Modelo</label>
+                <select class="form-control"
+                        id="inputModelo"
+                        :class="{'is-invalid': $v.inventarioPost.modelo.$error,
+                                 'is-valid': !$v.inventarioPost.modelo.$invalid && $v.inventarioPost.modelo.$dirty}"
+                        v-model="$v.inventarioPost.modelo.$model">
+                    <option disabled value="null">Selecciona un modelo</option>
+                    <option v-for="m in modelos"
+                            :value="m.id"
+                            :id="m.id">
+                        {{m.nombre}}
+                    </option>
+                </select>
+            </div>
+        </div>
+        <div class="form-row">
+            <div class="form-group col">
+                <label for="inputImei">IMEI</label>
+                <input type="number"
+                       :class="{'is-invalid': $v.inventarioPost.imei.$error,
+                                'is-valid': !$v.inventarioPost.imei.$invalid && $v.inventarioPost.imei.$dirty}"
+                       v-model="$v.inventarioPost.imei.$model"
+                       class="form-control"
+                       id="inputImei"
+                       placeholder="IMEI">
+                <div class="invalid-feedback"
+                     v-if="$v.inventarioPost.imei.$error">Imei incorrecto</div>
+            </div>
+            <div class="form-group col">
+                <label for="inputSIM">SIM</label>
+                <input type="number"
+                       v-model="$v.inventarioPost.sim.$model"
+                       class="form-control"
+                       :class="{'is-invalid': $v.inventarioPost.sim.$error,
+                                'is-valid': !$v.inventarioPost.sim.$invalid && $v.inventarioPost.sim.$dirty}"
+                       id="inputSIM"
+                       placeholder="SIM">
+            </div>
+            <div class="form-group col">
+                <label for="inputNumLinea">Número de linea</label>
+                <input type="number"
+                       v-model="$v.inventarioPost.numero.$model"
+                       class="form-control"
+                       :class="{'is-invalid': $v.inventarioPost.numero.$error,
+                                'is-valid': !$v.inventarioPost.numero.$invalid && $v.inventarioPost.numero.$dirty}"
+                       id="inputNumLinea"
+                       placeholder="Número de linea">
+            </div>
+        </div>
+
+        <button type="submit"
+                class="btn btn-primary"
+                v-confirm="{ok: postObject, cancel: doNothing, message: 'agregar inventario?'}">
+            Agregar
+        </button>
+    </form>
+</div>
+
+@section Scripts  {
+    <script type="text/javascript">
+        Vue.use(Toasted, {
+            iconPack: 'fontawesome',
+            position: 'bottom-right',
+            duration: 3000
+        });
+        Vue.use(window.vuelidate.default);
+        const { required, minLength, numeric } = window.validators
+
+        Vue.use(VuejsDialog.main.default, {
+            html: true,
+            okText: 'OK',
+            cancelText: 'Cancelar',
+            animation: 'zoom'
+        });
+
+        var vueApp = new Vue({
+            el: '#app',
+            components: {
+            },
+            data: {
+                marcas: [],
+                modelos: [],
+                inventarioPost: {
+                    marca: null,
+                    modelo: null,
+                    imei: null,
+                    sim: null,
+                    numero: null
+                },
+                cargando: false
+            },
+            validations: {
+                inventarioPost: {
+                    marca: { required },
+                    modelo: { required },
+                    imei: { required, numeric },
+                    sim: { required, numeric },
+                    numero: { required, numeric }
+                }
+            },
+            methods: {
+                fechaMoment: function (fecha) {
+                    return moment(fecha).format('LLLL');
+                },
+                fechaHaceMoment: function (fecha) {
+                    return moment(fecha).fromNow();
+                },
+                cambioMarca(event) {
+                    this.cargarModelosPorMarca(event.target.value)
+                },
+                cargarMarcas() {
+                    apiClient.get(`/Administrador/GetMarcas`)
+                        .then(response => {
+                            //console.log(response);
+                            this.marcas = response.data
+                        }).catch(error => {
+                            this.mensaje = error.response.data;
+                            //this.cargandoArchivo = false;
+                        });
+                },
+                cargarModelosPorMarca(idMarca) {
+                    apiClient.get(`/Administrador/GetModelosPorMarca`, {
+                        params: { id: idMarca }
+                    })
+                        .then(response => {
+                            //console.log(response);
+                            this.inventarioPost.modelo = null;
+                            this.modelos = response.data
+                        }).catch(error => {
+                            this.mensaje = error.response.data;
+                            //this.cargandoArchivo = false;
+                        });
+                },
+                postObject() {
+                    this.$v.$touch();
+                    var self = this;
+                    if (this.$v.$invalid) {
+                        this.mensajeToast(2, 'Error en formulario de captura');
+                    } else {
+                        // console.log(this.inventarioPost);
+                        axios({
+                            method: 'post',
+                            url: '/GES/api/Administrador/AgregarInventario',
+                            data: {
+                                "marca": this.inventarioPost.marca,
+                                "modelo": this.inventarioPost.modelo,
+                                "imei": this.inventarioPost.imei,
+                                "sim": this.inventarioPost.sim,
+                                "numero": this.inventarioPost.numero
+                            },
+                            headers: {
+                            }
+                        })
+                            .then(response => {
+                                //console.log(response);
+                                self.$v.$reset();
+                                this.inventarioPost.marca = null;
+                                this.inventarioPost.modelo = null;
+                                this.inventarioPost.imei = null;
+                                this.inventarioPost.sim = null;
+                                this.inventarioPost.numero = null;
+                                this.mensajeToast(1, 'Equipo agregado', self);
+                            })
+                            .catch((error) => {
+                                if (error.response) {
+                                    //console.log(error.response.data); // => the response payload
+                                    this.mensajeToast(2, error.response.data, self);
+                                }
+                                else
+                                    this.mensajeToast(2, error, self);
+                            });
+                    }
+                },
+                mensajeToast(tipo, mensaje, t) {
+                    if (tipo == 1)
+                        t.$toasted.success(mensaje, {
+                            icon: {
+                                name: 'check'
+                            }
+                        });
+                    else
+                        t.$toasted.error(mensaje, {
+                            icon: {
+                                name: 'times'
+                            }
+                        });
+                },
+                doNothing() { }
+            },
+            mounted: function () {
+                this.cargarMarcas();
+            },
+            created: function () {
+            }
+        });
+    </script>
+}
